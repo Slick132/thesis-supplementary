@@ -7,12 +7,27 @@
 <meta name="description" content="Extended explanations of autoencoders, the geometry of the embedding space, and why Euclidean distance between codes does not always indicate similarity.">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
 <link rel="stylesheet" href="css/styles.css">
+<style>
+  .longform [id] { scroll-margin-top: 74px; }
+  #geometry .note { border-color: var(--accent); padding: 16px 20px; font-size: 1rem; }
+  #geometry .note p { max-width: 76ch; }
+  #geometry .note .fig-note { margin-top: 14px; font-size: .89rem; }
+  .longform a { color: var(--accent); text-underline-offset: 3px; }
+  #geometry-distance-question { padding-top: 0; }
+  #geometry section > h3:first-child { margin-top: 0; }
+  #geometry .figure-panel svg { width: 100%; height: auto; display: block; }
+  @media (max-width: 620px) {
+    #geometry .note { padding: 13px 14px; }
+    #geometry .figure-panel { padding: 10px; }
+    .longform [id] { scroll-margin-top: 92px; }
+  }
+</style>
 <script defer src="js/site-nav.js"></script>
 </head>
 <body data-page="neural-networks">
 <header class="site-header"><div class="wrap"><a class="brand" href="index.html">Environmental regionalisation <span>supplementary material</span></a></div></header>
 <main>
-<section class="hero"><div class="wrap"><p class="eyebrow">Machine-learning guide</p><h1>Autoencoders and embedding geometry</h1><p class="lede">This page accompanies the Embedding geometry and environmental similarity subsections in the methodology and results chapters. It provides additional explanations, visualisations and pseudocode for analysing distances through the decoder.</p></div></section>
+<section class="hero"><div class="wrap"><p class="eyebrow">Machine-learning guide</p><h1>Autoencoders and embedding geometry</h1><p class="lede">The thesis grouped sites by the distance between their embeddings. This page explains how the decoder helped check whether nearby embeddings represented similar climatic conditions. <a href="#geometry">Go to the geometry overview</a>.</p></div></section>
   <div class="wrap layout">
     <aside class="toc" aria-label="Page contents"><strong>On this page</strong><a href="#autoencoder">Autoencoders</a><a href="#geometry">Autoencoder geometry</a><a href="#geometry-distance-question">Why latent distance needs checking</a><a href="#geometry-autoencoder-geometry">Geometric role of the autoencoder</a><a href="#geometry-pullback-metric">Decoder Jacobian and pullback metric</a><a href="#geometry-paths">Decoded paths and the shortest route</a><a href="#geometry-geodesics">Discrete geodesic procedure</a></aside>
     <div class="longform">
@@ -21,26 +36,20 @@
       
       
       <section id="autoencoder"><h2>Autoencoders</h2><p>An autoencoder contains an encoder that maps an observation to a lower-dimensional embedding and a decoder that reconstructs the observation from the embedding. Training minimises reconstruction error, so the bottleneck must retain information required to reproduce the inputs.</p><div class="eq"><math display="block"><mi mathvariant="bold">z</mi><mo>=</mo><msub><mi>g</mi><mtext>enc</mtext></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>,</mo><mspace width="1em"/><mover><mi mathvariant="bold">x</mi><mo>^</mo></mover><mo>=</mo><msub><mi>g</mi><mtext>dec</mtext></msub><mo>(</mo><mi mathvariant="bold">z</mi><mo>)</mo></math></div><p>The <a href="convolutional-operators.html">neural-network operators page</a> illustrates the convolutional and pooling operations with animated examples.</p></section>
-<section id="geometry"><h2>Autoencoder geometry</h2><p>This section explains how the decoder shapes distances in the learned representation space, including the pullback metric and decoded paths used in the thesis analysis.</p>
+      <section id="geometry">
+    <h2>Autoencoder geometry</h2>
+    <div class="note">
+      <p><strong>Do nearby embeddings represent similar climates?</strong></p>
+      <p>Two sites can be close in embedding space yet have very different reconstructed rainfall patterns. The decoder can magnify even a small difference between their embeddings.</p>
+      <p>A straight line between the embeddings can also trace a curved path on the reconstructed surface. Euclidean distance between the embeddings alone does not capture this stretching or curvature.</p>
+      <p class="fig-note"><strong>In the thesis</strong> · For neighbouring embeddings, shorter Euclidean distances generally corresponded to shorter <a href="#geometry-paths">decoded paths</a>. This supported using Euclidean distance as a proxy for local similarity.</p>
+      <p class="fig-note">Methods · Section 5.3.3.2.6 &nbsp; / &nbsp; Results · Section 6.5.2.6, Figure 6.31 and Table 6.16.</p>
+    </div>
     <section id="geometry-distance-question">
       <h3>Why latent distance needs checking</h3>
-      <p>
-        An encoder <var>f</var> maps an input to a
-        lower-dimensional code and a decoder <var>g</var> that reconstructs the input from the
-        code. A common downstream workflow treats the codes as ordinary feature vectors and
-        applies clustering with Euclidean distance. This workflow assumes that distances between
-        codes reflect differences between the corresponding reconstructed inputs.
-      </p>
-      <p>
-        Reconstruction loss does not directly impose that constraint. Similar inputs are not
-        guaranteed to receive nearby codes, and nearby codes are not guaranteed to decode to
-        similar outputs. The decoder can stretch one part of the code space and compress another.
-      </p>
-      <p>
-        The diagram below shows two groups of codes on a shading of local decoder
-        magnification.
-      </p>
-                                                <figure class="figure-panel">
+      <p>Clustering with Euclidean distance treats two steps of equal length in the embedding as equally large differences between sites. Training an autoencoder to reconstruct the inputs does not guarantee that these steps produce equally large changes after decoding.</p>
+      <p>In the example below, the dashed line joins two nearby embeddings. The red band between them marks an area where the decoder magnifies small differences.</p>
+      <figure class="figure-panel">
         <svg viewBox="0 0 520 358" role="img" aria-labelledby="decoder-combined-title decoder-combined-desc" font-family="'Inter','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
           <title id="decoder-combined-title">Local decoder magnification across the code plane</title>
           <desc id="decoder-combined-desc">Two groups of illustrative codes are drawn on a shading of local decoder magnification. The two codes joined by the dashed line are close together in the code plane, but the stretched band between them shows that the decoder expands small code differences into large differences in the reconstructed input. Two broad regions elsewhere are compressed.</desc>
@@ -75,7 +84,7 @@
       <p>The decoder learns a reconstructed surface, denoted <var>M</var><sub>rec</sub>. The encoder maps an input to a code in <var>Z</var> and the decoder maps that code back
         into the input space, so the reconstructed surface is a low-dimensional surface
         inside input space. Reconstruction loss drives that surface towards the true data
-        manifold, in doing so the surface approximates the manifold.</p>
+        manifold.</p>
       <div class="eq">
         <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
           <mi>f</mi><mo>:</mo><msup><mi mathvariant="double-struck">R</mi><mi>d</mi></msup>
@@ -87,16 +96,8 @@
         </math>
       </div>
      
-      <p>Latent codes act as coordinates for the reconstructed surface. Equal steps in those coordinates do not necessarily produce equal changes after decoding, and codes that lie close together under Euclidean distance need not remain close once the curvature of the surface is followed. The <a href="manifold-hypothesis.html">manifold hypothesis page</a> shows this behaviour with a Swiss roll, where points on adjacent folds appear close in the ambient space while remaining far apart along the surface.</p>
-      <p>
-        The distortion arises because the decoder stretches the latent coordinates unevenly, and a stretch turns a small
-        code-space distance into a large distance in the reconstructed input. In general Euclidean distance is used as a proxy for similarity in the input space, although the proxy does not hold in every case, since the decoder stretches the code space unevenly. The proxy holds when the curvature is low.
-      </p>
-      <p>
-        Empirical evidence, however, suggests that curvature is typically low enough for this assumption to hold across many datasets in general. Consequently, much of the literature directly clusters embeddings without prior curvature evaluation
-        <a href="#reference-3" aria-label="Reference 3">[3]</a>.
-
-      </p>
+      <p>Each latent code gives the coordinates of a point on the reconstructed surface. The decoder determines how far a step in those coordinates moves along the surface. The <a href="#geometry-pullback-metric">pullback metric</a> describes this local stretching.</p>
+      <p>Curvature raises a related question. The <a href="manifold-hypothesis.html">Swiss roll example</a> shows how two points on adjacent folds can be close in the surrounding space yet far apart along the surface. Even a flat surface can have unevenly spaced coordinates, so low curvature alone does not guarantee that embedding distances preserve similarity.</p>
       <figure class="figure-panel">
         <img src="images/geometry/decoder-manifold.png"
              alt="Decoder mapping a low-dimensional code space to a curved reconstructed manifold in input space">
@@ -163,7 +164,7 @@
       <section id="geometry-paths">
       <h3>Decoded paths and the shortest route</h3>
       <p>
-        The geodesic distance is the shortest route that explicitly accounts for distortion. This subsection details how a straight line between two embeddings is converted into an estimated geodesic distance. The diagram below shows the straight line between two codes and the curve traced after decoding.
+        The left panel shows equal steps along a straight line between two embeddings. The right panel shows how the decoder maps those steps to a curved path. Adding the distances between successive decoded points approximates the length of that path. A different route along the surface may be shorter. The length of the shortest route is the geodesic distance.
       </p>
       <figure class="figure-panel">
         <svg viewBox="0 0 520 300" role="img" aria-labelledby="decoded-path-title decoded-path-desc" font-family="'Inter','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
@@ -225,11 +226,8 @@
       </section>
 
     <section id="geometry-geodesics">
-      <p>
-        The geodesic path is estimated with the procedure given below <a href="#reference-3" aria-label="Reference 3">[3]</a>. The procedure forms a straight line between two latent codes and places points along the line. Each point placed on the line is a linear interpolation between the two latent codes. The interior points are then optimised with the endpoints held fixed, and the optimised path is the discrete geodesic path.
-      </p>
-
       <h3>Discrete geodesic procedure</h3>
+      <p>In a separate analysis of 1,200 pairs, each path started as a straight line in embedding space. The procedure below adjusts the interior points while keeping both endpoints fixed to approximate a geodesic <a href="#reference-3" aria-label="Reference 3">[3]</a>.</p>
       <div class="card procedure">
         <p>
           The inputs are the trained decoder <var>g</var>, the two endpoint codes <var>z</var><sub>A</sub> and <var>z</var><sub>B</sub>, the number of path points <var>T</var>, the step size <var>&#x3B1;</var>, the maximum number of iterations <var>N</var><sub>max</sub>, and the convergence tolerance <var>&#x3B5;</var>. The output is the optimised path from <var>z</var><sub>0</sub> to <var>z</var><sub>T&#x2212;1</sub>.
@@ -251,9 +249,9 @@
         </ol>
       </div>
       <p>
-        In simpler terms, the procedure changes the positions of the interior codes until the route traced by the decoded outputs between the two endpoint codes is as short as possible. The energy sums the squared distances between consecutive decoded outputs, so a smaller energy corresponds to a shorter decoded route.
+        The procedure minimises the sum of squared distances between consecutive decoded points. This favours short paths with evenly spaced decoded points. The optimisation does not guarantee the globally shortest route.
       </p>
-      <p>The discrete decoded-arc-length energy is</p>
+      <p>The discrete path energy is</p>
       <div class="eq">
         <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
           <mi>E</mi><mo stretchy="false">[</mo><mi>&#x3B3;</mi><mo stretchy="false">]</mo><mo>=</mo>

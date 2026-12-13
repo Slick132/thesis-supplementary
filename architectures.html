@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Architecture search, animated | Deep Representation Learning for Environmental Regionalisation</title>
+<title>Architecture search and results | Deep Representation Learning for Environmental Regionalisation</title>
 <meta name="description" content="Animated diagrams of every convolutional autoencoder architecture evaluated in the architecture search, with layer-by-layer tensor shapes and receptive fields.">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
@@ -12,6 +12,7 @@
 <meta name="robots" content="noai, noimageai">
 <meta name="CCBot" content="nofollow">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/architectures.css">
 <script defer src="js/site-nav.js"></script>
 </head>
 <body data-page="architectures">
@@ -28,160 +29,194 @@
   </div>
 </header>
 
-<main>
-
-<section class="hero">
-  <div class="wrap">
-    <p class="eyebrow">Supplement to the architecture-selection results</p>
-    <h1>Architecture search and results</h1><p><a href="#search-results">Jump to the complete search results ↓</a></p>
-    <p class="lede">
-      The architecture search compared <span id="arch-count">37</span> configurations of a
-      convolutional autoencoder across three stages. Each diagram below animates one of them,
-      following a batch of six environmental variables over 6,935 days as the encoder compresses
-      the record to five numbers and the decoder rebuilds it.
-    </p>
-    <p class="fig-note">
-      This page accompanies the Model architecture selection section of the results chapter. It provides animated architecture diagrams, complete architecture definitions and supplementary results for all three search stages.
-    </p>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>How to read the diagrams</h2>
-    <p class="section-lede">
-      The encoder runs left to right along the top, the latent vector
-      sits at the right-hand turn, and the decoder runs right to left along the bottom, so the
-      reconstruction finishes directly underneath the input it is trying to reproduce.
-    </p>
-    <div class="card">
-      <div class="legend">
-        <span><i class="swatch" style="background:var(--d-strided)"></i> strided convolution, halves the time axis</span>
-        <span><i class="swatch" style="background:var(--d-dilated)"></i> dilated convolution, keeps the length, widens the receptive field</span>
-        <span><i class="swatch" style="background:var(--d-pool)"></i> pooling or interpolation</span>
-        <span><i class="swatch" style="background:var(--d-mlp)"></i> fully connected bridge</span>
-        <span><i class="swatch" style="background:var(--d-latent)"></i> latent vector</span>
+<main class="wrap">
+  <header class="search-intro">
+    <p class="eyebrow">Chapter 5 · Section 5.3.2 &nbsp; / &nbsp; Chapter 6 · Section 6.4</p>
+    <h1>Architecture search and results</h1>
+    <p>Follow the deterministic and variational autoencoders through three stages of selection. Each stage pairs the designs from Chapter 5 with their validation results in Chapter 6.</p>
+    <div class="guide-links">
+      <a href="#search-results">Results index</a>
+      <a href="#results-settings">Training settings and metrics</a>
+      <a href="#diagram-guide">Reading the diagrams</a>
+    </div>
+    <details id="search-results" class="guide">
+      <summary>Results index</summary>
+      <div class="index">
+        <div><strong>Stage 1 · Table 6.6</strong><a href="#results-stage1">Encoder topologies</a></div>
+        <div><strong>Stage 2 · Table 6.7</strong><a href="#results-stage2-definitions">Eight configurations</a><a href="#results-stage2-results">Validation by pipeline</a><a href="#parallel-fusion">Parallel branches (7 and 8)</a></div>
+        <div><strong>Stage 3 · Table 6.8</strong><a href="#results-stage3-det">Deterministic results</a><a href="#results-stage3-vae">Variational results</a></div>
+        <div><strong>Selected model</strong><a href="#final-model">Architecture · Table 6.9</a><a href="#recon-viewer">Test sites · Table 6.10</a></div>
       </div>
-      <p class="fig-note">
-        The bar sliding above an active layer is the kernel. Its seven tick marks are the seven
-        weights. When the dilation rate rises the marks fan apart while their number stays the
-        same, which is the entire mechanism behind the wider receptive field. The traces in the input and
-        output panels are illustrative, showing the shape of the task and not the plotted
-        observations, while the measured reconstruction quality is the fraction of variance
-        unexplained reported in the thesis.
-      </p>
-    </div>
-  </div>
-</section>
+    </details>
+    <details id="results-settings" class="guide">
+      <summary>Training settings and metrics</summary>
+      <p>Sections 5.3.2.1 and 5.3.2.2 describe the deterministic and variational autoencoders and their loss functions. Each input covers 6,935 days at one site. Table 6.5 lists 11,352 training sites, 1,419 validation sites and 1,420 test sites.</p>
+      <h3>Shared settings · Section 5.3.2.3, Table 5.2</h3>
+      <div class="table-scroll"><table><thead><tr><th>Setting</th><th>Value</th><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Optimiser</td><td>Adam</td><td>Initial learning rate</td><td>1×10<sup>−3</sup></td></tr><tr><td>Scheduler</td><td>Cosine annealing</td><td>Minimum learning rate</td><td>1×10<sup>−5</sup></td></tr><tr><td>Maximum epochs</td><td>100</td><td>Early-stopping patience</td><td>20</td></tr><tr><td>Batch size</td><td>64</td><td>Random seed</td><td>42</td></tr><tr><td>Gradient clip norm</td><td>1.0</td><td>Latent dimension</td><td>5, unless varied</td></tr><tr><td>Deterministic loss</td><td>Unweighted MSE</td><td></td><td></td></tr></tbody></table></div>
+      <h3>Selection criteria · Section 5.3.2.4, Table 5.3</h3>
+      <p>Lower channel-mean fraction of variance unexplained (FVU) indicates more accurate reconstruction. The silhouette score measures cluster separation in the embedding. The normalised Pillai trace measures separation across the climate features. Spatial coherence measures the correlation between geographical and embedding distances.</p>
+      <p>An effective-rank ratio closer to one and a lower condition number (κ) indicate a more even distribution of variance across latent directions. The search also considered parameter counts and the length of the receptive field.</p>
+    </details>
+    <details id="diagram-guide" class="guide">
+      <summary>Reading the diagrams</summary>
+      <p>Follow the encoder from left to right along the top row. The decoder starts at the latent vector on the right and reconstructs the inputs along the bottom row, from right to left. Drag the slider to inspect a layer.</p>
+      <div class="legend">
+<span><i class="swatch" style="background:var(--d-strided)"></i> strided convolution, halves the time axis</span>
+<span><i class="swatch" style="background:var(--d-dilated)"></i> dilated convolution, keeps the length, widens the receptive field</span>
+<span><i class="swatch" style="background:var(--d-pool)"></i> pooling or interpolation</span>
+<span><i class="swatch" style="background:var(--d-mlp)"></i> fully connected bridge</span>
+<span><i class="swatch" style="background:var(--d-latent)"></i> latent vector</span>
+</div>
+      <p>The ticks above an active layer mark the kernel positions. Dilation spaces these positions further apart. The traces illustrate the data flow. For measured examples, open the <a href="#recon-viewer">test-site reconstructions</a>.</p>
+      <a href="convolutional-operators.html">Explore convolution and pooling · Section 3.1.12</a>
+    </details>
+  </header>
 
-<section>
-  <div class="wrap">
-    <h2>The selected model</h2>
-    <p class="section-lede">
-      Three strided layers compress the record, then four dilated layers widen the view across
-      more than two annual cycles before the bridge. This is the model carried into the clustering
-      and regionalisation analyses.
-    </p>
-    <div id="final-model"></div>
-  </div>
-</section>
+  <nav class="stages" aria-label="Architecture search stages">
+    <a href="#stage1">
+      <svg viewBox="0 0 36 32" aria-hidden="true"><path d="M7 6h4l8 10-8 10H7M7 16h20"/><circle cx="5" cy="6" r="2"/><circle cx="5" cy="16" r="2"/><circle cx="5" cy="26" r="2"/><rect x="27" y="11" width="6" height="10" rx="1"/></svg>
+      <span><small>Stage 1</small><span class="long">Encoder topology</span><span class="short">Encoder</span></span>
+    </a>
+    <a href="#stage2">
+      <svg viewBox="0 0 36 32" aria-hidden="true"><path d="M3 26h30M7 24V7h22v17M18 7v17"/><rect x="4" y="4" width="6" height="6"/><rect x="15" y="4" width="6" height="6"/><rect x="26" y="4" width="6" height="6"/></svg>
+      <span><small>Stage 2</small><span class="long">Convolutional operator</span><span class="short">Operator</span></span>
+    </a>
+    <a href="#stage3">
+      <svg viewBox="0 0 36 32" aria-hidden="true"><path d="M3 6h30M3 16h30M3 26h30"/><circle cx="11" cy="6" r="3"/><circle cx="25" cy="16" r="3"/><circle cx="16" cy="26" r="3"/></svg>
+      <span><small>Stage 3</small><span class="long">Refinement</span><span class="short">Tuning</span></span>
+    </a>
+    <a href="#final-model">
+      <svg viewBox="0 0 36 32" aria-hidden="true"><path d="m11 16 5 5 10-11"/><circle cx="18" cy="16" r="13" fill="none"/></svg>
+      <span><small>Final model</small><span class="long">Reconstruction</span><span class="short">Test sites</span></span>
+    </a>
+  </nav>
+  <noscript>Enable JavaScript to select diagrams and explore individual test sites. The results tables are available below.</noscript>
 
-<section>
-  <div class="wrap">
-    <h2>Reconstruction of a real site</h2>
-    <p class="section-lede">
-      The figure below shows the reconstruction of the final model overlaid on the actual input.
-    </p>
+  <section id="stage1" class="stage" aria-labelledby="heading1">
+    <div class="ref-line">Methods · 5.3.2.5 <span>Results · 6.4.1</span> <a href="#results-stage1">View results · Table 6.6 ↓</a></div>
+    <h2 id="heading1">One shared encoder or six separate encoders?</h2>
+    <p class="decision">Both pipelines retained the <strong>single-head encoder</strong> for the six climate variables. Separate encoders reconstructed the inputs more accurately but required about six times as many parameters. The shared deterministic encoder also distributed variance more evenly across latent dimensions.</p>
+    <div id="topologies" class="choices" role="group" aria-label="Stage 1 encoder topologies"></div>
+    <div class="model-host"></div>
+    <details class="results" id="results-stage1">
+      <summary>Stage 1 results · Encoder topology</summary>
+      <p>Table 6.6 compares the two designs in each pipeline. Figures 5.5 and 5.6 show the shared encoder and its input. Figure 5.8 shows the multi-head design.</p>
+      <div class="table-scroll"><table><thead><tr><th>Pipeline</th><th>Topology</th><th class="num">Parameters</th><th class="num">Mean FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Normalised Pillai Ṽ</th><th class="num">Erank ratio</th><th class="num">κ</th></tr></thead><tbody><tr><td>Deterministic</td><td>Single-head</td><td class="num">9,614,411</td><td class="num">0.0676</td><td class="num">0.289</td><td class="num">0.734</td><td class="num">0.711</td><td class="num">0.803</td><td class="num">5.5</td></tr><tr><td>Deterministic</td><td>Multi-head</td><td class="num">57,665,291</td><td class="num">0.0351</td><td class="num">0.276</td><td class="num">0.643</td><td class="num">0.644</td><td class="num">0.614</td><td class="num">79.1</td></tr><tr><td>Variational</td><td>Single-head</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.690</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>Variational</td><td>Multi-head</td><td class="num">57,665,936</td><td class="num">0.0553</td><td class="num">0.271</td><td class="num">0.643</td><td class="num">0.705</td><td class="num">0.937</td><td class="num">2.90</td></tr></tbody></table></div>
+    </details>
+    <a class="next" href="#stage2">Stage 2 · Compare convolutional operators →</a>
+  </section>
 
-    <div class="card">
-      <div id="recon-viewer"></div>
-      <p class="fig-note">
-        Sites are ordered by how well the model reconstructed them, so the best and the worst cases
-        are both available rather than only a flattering example. None of these sites was used for
-        training, and the fraction of variance unexplained shown against each variable is the
-        test-set figure for that channel.
-      </p>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>Stage 1, encoder topology</h2>
-    <p class="section-lede">
-      Stage 1 asked whether the six variables should share one convolutional stack or receive one
-      each. Sharing won despite reconstructing less accurately, because the separate stacks
-      multiplied the bridge input sixfold and produced a lower effective-rank ratio and a higher condition number.
-    </p>
-    <div id="stage1"></div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>Stage 2, convolutional operator</h2>
-    <p class="section-lede">
-      Stage 2 held the topology fixed and varied how the temporal axis is processed and reduced.
-      The eight configurations differ mainly in where the compression happens, which is visible in
-      the diagrams as the point at which the slabs start to shorten.
-    </p>
-    <p class="section-lede">
-      The <a href="convolutional-operators.html">neural-network operators page</a> explains the individual operations.
-    </p>
-    <div class="card">
-      <h3>Parallel-branch fusion</h3>
-      <p>
-        Two of the Stage 2 architectures run a short-range strided branch alongside a long-range
-        dilated branch and then have to join them. Concatenation stacks the two feature tensors and
-        a 1 x 1 convolution mixes and reduces the channels at each position without widening the
-        receptive field. Latent summation instead gives each branch its own bridge and adds the two
-        embeddings. The choice is the reason the two parallel architectures differ in bridge size
-        and parameter count.
-      </p>
-      <div class="canvas-wrap"><canvas class="op xl" data-block="fusion" data-period="8" data-display-scale="1.5" data-display-min-width="600" role="img" aria-label="Comparison animation of concatenation fusion with a one by one convolution against latent summation"></canvas></div>
-    </div>
-    <div id="stage2"></div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>Stage 3, refinement sweeps</h2>
-    <p class="section-lede">
-      Stage 3 varied one design choice at a time over the retained skeleton. Because the variants
-      share a shape, they share a diagram: choose a sweep, then a configuration within it.
-    </p>
-    <div id="stage3"></div>
-  </div>
-</section>
-
-<section id="search-results"><div class="wrap"><h2>Architecture search results</h2><p>Complete candidate definitions and validation tables for the three-stage search.</p><p>These results report validation performance before the deduplication correction. The validation set contained climate records duplicated in the training set.</p></div><div class="wrap layout">
-<aside class="toc" aria-label="Page contents"><strong>On this page</strong><a href="#results-settings">Shared settings</a><a href="#results-stage1">Stage 1</a><a href="#results-stage2-definitions">Stage 2 definitions</a><a href="#results-stage2-results">Stage 2 results</a><a href="#results-stage3-det">Deterministic refinement</a><a href="#results-stage3-vae">Variational refinement</a></aside>
-<div class="longform">
-<section id="results-settings"><h2>Shared training settings</h2><div class="table-scroll"><table><thead><tr><th>Setting</th><th>Value</th><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Optimiser</td><td>Adam</td><td>Initial learning rate</td><td>1&times;10<sup>&minus;3</sup></td></tr><tr><td>Scheduler</td><td>Cosine annealing</td><td>Minimum learning rate</td><td>1&times;10<sup>&minus;5</sup></td></tr><tr><td>Maximum epochs</td><td>100</td><td>Early-stopping patience</td><td>20</td></tr><tr><td>Batch size</td><td>64</td><td>Random seed</td><td>42</td></tr><tr><td>Gradient clip norm</td><td>1.0</td><td>Latent dimension</td><td>5, unless varied</td></tr><tr><td>Deterministic loss</td><td>Unweighted MSE</td><td></td><td></td></tr></tbody></table></div></section>
-
-<section id="results-stage1"><h2>Stage 1: encoder topology</h2><p>The single-head encoder applied one convolutional stack jointly to all six variables. The multi-head encoder applied one stack per variable and concatenated the outputs.</p><div class="table-scroll"><table><thead><tr><th>Pipeline</th><th>Topology</th><th class="num">Parameters</th><th class="num">Mean FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Normalised Pillai V&#771;</th><th class="num">Erank ratio</th><th class="num">&kappa;</th></tr></thead><tbody><tr><td>Deterministic</td><td>Single-head</td><td class="num">9,614,411</td><td class="num">0.0676</td><td class="num">0.289</td><td class="num">0.734</td><td class="num">0.711</td><td class="num">0.803</td><td class="num">5.5</td></tr><tr><td>Deterministic</td><td>Multi-head</td><td class="num">57,665,291</td><td class="num">0.0351</td><td class="num">0.276</td><td class="num">0.643</td><td class="num">0.644</td><td class="num">0.614</td><td class="num">79.1</td></tr><tr><td>Variational</td><td>Single-head</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.690</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>Variational</td><td>Multi-head</td><td class="num">57,665,936</td><td class="num">0.0553</td><td class="num">0.271</td><td class="num">0.643</td><td class="num">0.705</td><td class="num">0.937</td><td class="num">2.90</td></tr></tbody></table></div></section>
-
-<section id="results-stage2-definitions"><h2>Stage 2: candidate definitions</h2><div class="table-scroll"><table><thead><tr><th>Configuration</th><th>Encoder blocks</th><th>Reduction to bridge</th><th>Receptive field</th><th>Parameters</th><th>Bridge input</th><th>Decoder</th></tr></thead><tbody><tr><td>Strided baseline</td><td>6 strided</td><td>Built into encoder</td><td>379</td><td>9.61 M</td><td>27,904</td><td>6 transposed strided</td></tr><tr><td>Dilated A</td><td>6 dilated</td><td>Global average pool</td><td>379</td><td>2.51 M</td><td>256</td><td>Broadcast, 6 transposed dilated</td></tr><tr><td>Dilated B</td><td>6 dilated</td><td>Flatten, direct linear</td><td>379</td><td>21.97 M</td><td>1,775,360</td><td>Linear, 6 transposed dilated</td></tr><tr><td>Dilated C</td><td>6 dilated, 6 strided tail</td><td>Flatten, MLP</td><td>379</td><td>15.12 M</td><td>27,904</td><td>Mirrored 12-layer stack</td></tr><tr><td>Dilated D</td><td>6 dilated</td><td>Adaptive pool to 109</td><td>379</td><td>9.61 M</td><td>27,904</td><td>Upsample, 6 transposed dilated</td></tr><tr><td>Hybrid sequential</td><td>3 strided, 3 dilated</td><td>Adaptive pool to 109</td><td>379</td><td>9.61 M</td><td>27,904</td><td>Mirrored hybrid</td></tr><tr><td>Parallel concat</td><td>4 strided || 6 dilated</td><td>Concatenate, 1&times;1 convolution</td><td>91 / 757</td><td>4.68 M</td><td>13,952</td><td>Mirrored branches</td></tr><tr><td>Parallel sum</td><td>4 strided || 6 dilated</td><td>MLP per branch, sum</td><td>91 / 757</td><td>8.20 M</td><td>13,952 per branch</td><td>Mirrored branches</td></tr></tbody></table></div></section>
-
-<section id="results-stage2-results"><h2>Stage 2: validation results</h2><h3>Deterministic pipeline</h3><div class="table-scroll"><table><thead><tr><th>Configuration</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai V&#771;</th><th class="num">Erank</th><th class="num">&kappa;</th></tr></thead><tbody>
+  <section id="stage2" class="stage" aria-labelledby="heading2">
+    <div class="ref-line">Methods · 5.3.2.6 <span>Results · 6.4.2</span> <a href="#results-stage2-results">View results · Table 6.7 ↓</a></div>
+    <h2 id="heading2">How should the encoder process the time series?</h2>
+    <p class="decision">Stage 2 compared eight ways to process the daily records with the shared encoder. The deterministic pipeline retained the <strong>sequential hybrid</strong> and the variational pipeline retained the <strong>strided baseline</strong>.</p>
+    <div id="operators" class="choices" role="group" aria-label="Stage 2 configurations in Table 6.7 order"></div>
+    <div class="operator-links"><a href="#results-stage2-definitions">Compare all eight designs</a><a href="#parallel-fusion">Parallel-branch fusion · Designs 7 and 8</a></div>
+    <div class="model-host"></div>
+    <details class="results" id="parallel-fusion">
+      <summary>Parallel-branch fusion · Designs 7 and 8</summary>
+      <p>Both designs process the same input along a strided path and a dilated path. The difference is where the two paths meet.</p>
+      <div class="fusion-pair">
+        <p><a href="#arch-parallel-concat">7 · Concatenation</a> joins the feature maps before the bridge. A 1 × 1 convolution then reduces the number of channels.</p>
+        <p><a href="#arch-parallel-sum">8 · Latent summation</a> gives each branch a separate bridge. The model then adds the two five-dimensional vectors.</p>
+      </div>
+      <div class="canvas-wrap"><canvas aria-label="Comparison animation of concatenation fusion with a one by one convolution against latent summation" class="op xl" data-block="fusion" data-display-min-width="600" data-display-scale="1.5" data-period="8" role="img"></canvas></div>
+      <p class="fig-note">The two parallel designs produced high spatial coherence in the deterministic pipeline, but their latent variance was less evenly distributed than in the sequential hybrid. See <a href="#results-stage2-results">the Stage 2 results</a>.</p>
+    </details>
+    <details class="results" id="results-stage2-definitions">
+      <summary>Stage 2 definitions · All eight configurations</summary>
+      <p>The order follows Table 6.7. Parameter counts in this table refer to the deterministic models. For individual operations, see <a href="convolutional-operators.html">convolution and pooling in Section 3.1.12</a>.</p>
+      <div class="table-scroll"><table><thead><tr><th>Configuration</th><th>Encoder blocks</th><th>Reduction to bridge</th><th>Receptive field</th><th>Parameters</th><th>Bridge input</th><th>Decoder</th></tr></thead><tbody><tr><td>Strided baseline</td><td>6 strided</td><td>Built into encoder</td><td>379</td><td>9.61 M</td><td>27,904</td><td>6 transposed strided</td></tr><tr><td>Dilated A</td><td>6 dilated</td><td>Global average pool</td><td>379</td><td>2.51 M</td><td>256</td><td>Broadcast, 6 transposed dilated</td></tr><tr><td>Dilated B</td><td>6 dilated</td><td>Flatten, direct linear</td><td>379</td><td>21.97 M</td><td>1,775,360</td><td>Linear, 6 transposed dilated</td></tr><tr><td>Dilated C</td><td>6 dilated, 6 strided tail</td><td>Flatten, MLP</td><td>379</td><td>15.12 M</td><td>27,904</td><td>Mirrored 12-layer stack</td></tr><tr><td>Dilated D</td><td>6 dilated</td><td>Adaptive pool to 109</td><td>379</td><td>9.61 M</td><td>27,904</td><td>Upsample, 6 transposed dilated</td></tr><tr><td>Hybrid sequential</td><td>3 strided, 3 dilated</td><td>Adaptive pool to 109</td><td>379</td><td>9.61 M</td><td>27,904</td><td>Mirrored hybrid</td></tr><tr><td>Parallel concat</td><td>4 strided || 6 dilated</td><td>Concatenate, 1×1 convolution</td><td>91 / 757</td><td>4.68 M</td><td>13,952</td><td>Mirrored branches</td></tr><tr><td>Parallel sum</td><td>4 strided || 6 dilated</td><td>MLP per branch, sum</td><td>91 / 757</td><td>8.20 M</td><td>13,952 per branch</td><td>Mirrored branches</td></tr></tbody></table></div>
+    </details>
+    <details class="results" id="results-stage2-results">
+      <summary>Stage 2 results · Convolutional operator</summary>
+      <p>Table 6.7 reports the principal validation metrics. These tables also include parameter counts, the normalised Pillai trace and the condition number.</p>
+      <h3>Deterministic pipeline</h3>
+      <div class="table-scroll"><table><thead><tr><th>Configuration</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai Ṽ</th><th class="num">Erank</th><th class="num">κ</th></tr></thead><tbody>
 <tr><td>Strided baseline</td><td class="num">9,614,411</td><td class="num">0.0676</td><td class="num">0.289</td><td class="num">0.734</td><td class="num">0.711</td><td class="num">0.803</td><td class="num">5.5</td></tr><tr><td>Dilated A</td><td class="num">2,508,875</td><td class="num">0.6427</td><td class="num">0.253</td><td class="num">0.550</td><td class="num">0.617</td><td class="num">0.734</td><td class="num">36.3</td></tr><tr><td>Dilated B</td><td class="num">21,970,507</td><td class="num">0.0679</td><td class="num">0.323</td><td class="num">0.796</td><td class="num">0.709</td><td class="num">0.664</td><td class="num">17.8</td></tr><tr><td>Dilated C</td><td class="num">15,122,507</td><td class="num">0.0618</td><td class="num">0.318</td><td class="num">0.302</td><td class="num">0.565</td><td class="num">0.661</td><td class="num">25.8</td></tr><tr><td>Dilated D</td><td class="num">9,614,411</td><td class="num">0.0882</td><td class="num">0.326</td><td class="num">0.700</td><td class="num">0.671</td><td class="num">0.838</td><td class="num">4.9</td></tr><tr><td>Hybrid sequential</td><td class="num">9,614,411</td><td class="num">0.0722</td><td class="num">0.325</td><td class="num">0.776</td><td class="num">0.692</td><td class="num">0.842</td><td class="num">5.6</td></tr><tr><td>Parallel concat</td><td class="num">4,683,403</td><td class="num">0.1134</td><td class="num">0.345</td><td class="num">0.871</td><td class="num">0.696</td><td class="num">0.618</td><td class="num">30.6</td></tr><tr><td>Parallel sum</td><td class="num">8,204,688</td><td class="num">0.1034</td><td class="num">0.342</td><td class="num">0.866</td><td class="num">0.711</td><td class="num">0.679</td><td class="num">16.0</td></tr></tbody></table></div>
-<h3>Variational pipeline</h3><div class="table-scroll"><table><thead><tr><th>Configuration</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai V&#771;</th><th class="num">Erank</th><th class="num">&kappa;</th></tr></thead><tbody>
-<tr><td>Strided baseline</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.690</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>Dilated A</td><td class="num">2,509,520</td><td class="num">0.6463</td><td class="num">0.274</td><td class="num">0.538</td><td class="num">0.618</td><td class="num">0.742</td><td class="num">202.4</td></tr><tr><td>Dilated B</td><td class="num">30,847,312</td><td class="num">0.0594</td><td class="num">0.284</td><td class="num">0.707</td><td class="num">0.697</td><td class="num">0.807</td><td class="num">6.85</td></tr><tr><td>Dilated C</td><td class="num">15,123,152</td><td class="num">0.0832</td><td class="num">0.244</td><td class="num">0.603</td><td class="num">0.693</td><td class="num">0.894</td><td class="num">3.35</td></tr><tr><td>Dilated D</td><td class="num">9,615,056</td><td class="num">0.1432</td><td class="num">0.311</td><td class="num">0.759</td><td class="num">0.687</td><td class="num">0.855</td><td class="num">4.53</td></tr><tr><td>Hybrid sequential</td><td class="num">9,615,056</td><td class="num">0.1121</td><td class="num">0.306</td><td class="num">0.759</td><td class="num">0.710</td><td class="num">0.879</td><td class="num">4.42</td></tr><tr><td>Parallel concat</td><td class="num">4,684,048</td><td class="num">0.1515</td><td class="num">0.327</td><td class="num">0.854</td><td class="num">0.684</td><td class="num">0.735</td><td class="num">9.54</td></tr><tr><td>Parallel sum</td><td class="num">8,205,978</td><td class="num">0.1401</td><td class="num">0.340</td><td class="num">0.818</td><td class="num">0.683</td><td class="num">0.765</td><td class="num">12.53</td></tr></tbody></table></div></section>
+      <h3>Variational pipeline</h3>
+      <div class="table-scroll"><table><thead><tr><th>Configuration</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai Ṽ</th><th class="num">Erank</th><th class="num">κ</th></tr></thead><tbody>
+<tr><td>Strided baseline</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.690</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>Dilated A</td><td class="num">2,509,520</td><td class="num">0.6463</td><td class="num">0.274</td><td class="num">0.538</td><td class="num">0.618</td><td class="num">0.742</td><td class="num">202.4</td></tr><tr><td>Dilated B</td><td class="num">30,847,312</td><td class="num">0.0594</td><td class="num">0.284</td><td class="num">0.707</td><td class="num">0.697</td><td class="num">0.807</td><td class="num">6.85</td></tr><tr><td>Dilated C</td><td class="num">15,123,152</td><td class="num">0.0832</td><td class="num">0.244</td><td class="num">0.603</td><td class="num">0.693</td><td class="num">0.894</td><td class="num">3.35</td></tr><tr><td>Dilated D</td><td class="num">9,615,056</td><td class="num">0.1432</td><td class="num">0.311</td><td class="num">0.759</td><td class="num">0.687</td><td class="num">0.855</td><td class="num">4.53</td></tr><tr><td>Hybrid sequential</td><td class="num">9,615,056</td><td class="num">0.1121</td><td class="num">0.306</td><td class="num">0.759</td><td class="num">0.710</td><td class="num">0.879</td><td class="num">4.42</td></tr><tr><td>Parallel concat</td><td class="num">4,684,048</td><td class="num">0.1515</td><td class="num">0.327</td><td class="num">0.854</td><td class="num">0.684</td><td class="num">0.735</td><td class="num">9.54</td></tr><tr><td>Parallel sum</td><td class="num">8,205,978</td><td class="num">0.1401</td><td class="num">0.340</td><td class="num">0.818</td><td class="num">0.683</td><td class="num">0.765</td><td class="num">12.53</td></tr></tbody></table></div>
+    </details>
+    <a class="next" href="#stage3">Stage 3 · Refine the two retained models →</a>
+  </section>
 
-<section id="results-stage3-det"><h2>Stage 3: deterministic refinement</h2><h3>Depth and width</h3><div class="table-scroll"><table><thead><tr><th>Phase</th><th>Configuration</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">&kappa;</th></tr></thead><tbody><tr><td>A</td><td>Stage 2 baseline</td><td class="num">9,614,411</td><td class="num">0.0722</td><td class="num">0.325</td><td class="num">0.776</td><td class="num">0.842</td><td class="num">5.6</td></tr><tr><td>A</td><td>depth_strided_2</td><td class="num">9,270,091</td><td class="num">0.0760</td><td class="num">0.327</td><td class="num">0.780</td><td class="num">0.720</td><td class="num">13.0</td></tr><tr><td>A</td><td>depth_strided_4</td><td class="num">9,844,043</td><td class="num">0.0769</td><td class="num">0.274</td><td class="num">0.762</td><td class="num">0.767</td><td class="num">8.9</td></tr><tr><td>A</td><td>depth_dilated_2</td><td class="num">8,696,395</td><td class="num">0.0832</td><td class="num">0.342</td><td class="num">0.831</td><td class="num">0.771</td><td class="num">8.1</td></tr><tr><td>A</td><td>depth_dilated_4</td><td class="num">10,532,427</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.820</td><td class="num">5.5</td></tr><tr><td>B</td><td>depth_dilated_4 reference</td><td class="num">10,532,427</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.820</td><td class="num">5.5</td></tr><tr><td>B</td><td>width_narrow</td><td class="num">4,428,331</td><td class="num">0.1128</td><td class="num">0.304</td><td class="num">0.785</td><td class="num">0.757</td><td class="num">7.5</td></tr><tr><td>B</td><td>width_wide</td><td class="num">18,313,835</td><td class="num">0.0528</td><td class="num">0.256</td><td class="num">0.725</td><td class="num">0.799</td><td class="num">6.9</td></tr></tbody></table></div>
-<p>Parameter counts depend on both the convolutional layers and the fully connected bridge, so additional downsampling can reduce the bridge size enough for a deeper model to have fewer parameters.</p>
+  <section id="stage3" class="stage" aria-labelledby="heading3">
+    <div class="ref-line">Methods · 5.3.2.7 <span>Results · 6.4.3</span> <a id="refinement-link" href="#results-stage3-det">View results · Table 6.8 ↓</a></div>
+    <h2 id="heading3">Which refinements improved the retained models?</h2>
+    <p class="decision">The deterministic model gained a fourth dilated layer, extending its receptive field from <strong>379 to 763 days</strong>. The variational model kept its six strided layers. Both retained the original width, training settings, five latent dimensions and a kernel size of seven.</p>
+    <div class="refinement">
+      <div id="pipelines" class="choices" role="group" aria-label="Pipeline"></div>
+      <div id="phases" class="choices" role="group" aria-label="Refinement"></div>
+    </div>
+    <p id="phase-description"></p>
+    <div id="variants" class="choices" role="group" aria-label="Stage 3 variants"></div>
+    <div class="model-host"></div>
+    <details class="results" id="results-stage3-det">
+      <summary>Deterministic refinement results</summary>
+      <p>Table 6.8 compares retained models and selected alternatives. The full comparisons below include the additional training runs.</p>
+      <details class="comparison" id="stage3-det-depth">
+        <summary>A and B · Depth and width</summary>
+        <div class="table-scroll"><table><thead><tr><th>Phase</th><th>Configuration</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">κ</th></tr></thead><tbody><tr><td>A</td><td>Stage 2 baseline</td><td class="num">9,614,411</td><td class="num">0.0722</td><td class="num">0.325</td><td class="num">0.776</td><td class="num">0.842</td><td class="num">5.6</td></tr><tr><td>A</td><td>depth_strided_2</td><td class="num">9,270,091</td><td class="num">0.0760</td><td class="num">0.327</td><td class="num">0.780</td><td class="num">0.720</td><td class="num">13.0</td></tr><tr><td>A</td><td>depth_strided_4</td><td class="num">9,844,043</td><td class="num">0.0769</td><td class="num">0.274</td><td class="num">0.762</td><td class="num">0.767</td><td class="num">8.9</td></tr><tr><td>A</td><td>depth_dilated_2</td><td class="num">8,696,395</td><td class="num">0.0832</td><td class="num">0.342</td><td class="num">0.831</td><td class="num">0.771</td><td class="num">8.1</td></tr><tr><td>A</td><td>depth_dilated_4</td><td class="num">10,532,427</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.820</td><td class="num">5.5</td></tr><tr><td>B</td><td>depth_dilated_4 reference</td><td class="num">10,532,427</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.820</td><td class="num">5.5</td></tr><tr><td>B</td><td>width_narrow</td><td class="num">4,428,331</td><td class="num">0.1128</td><td class="num">0.304</td><td class="num">0.785</td><td class="num">0.757</td><td class="num">7.5</td></tr><tr><td>B</td><td>width_wide</td><td class="num">18,313,835</td><td class="num">0.0528</td><td class="num">0.256</td><td class="num">0.725</td><td class="num">0.799</td><td class="num">6.9</td></tr></tbody></table></div>
+        <p>Parameter counts depend on both the convolutional layers and the fully connected bridge, so additional downsampling can reduce the bridge size enough for a deeper model to have fewer parameters.</p>
+      </details>
+      <details class="comparison" id="stage3-det-training">
+        <summary>C · Training settings</summary>
+        <div class="table-scroll"><table><thead><tr><th>Run</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">κ</th><th>Outcome</th></tr></thead><tbody><tr><td>Reference</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.820</td><td class="num">5.5</td><td>retained</td></tr><tr><td>Lower learning rate</td><td class="num">0.0909</td><td class="num">0.305</td><td class="num">0.830</td><td class="num">0.711</td><td class="num">9.1</td><td>rejected</td></tr><tr><td>Dropout</td><td class="num">0.0919</td><td class="num">0.254</td><td class="num">0.698</td><td class="num">0.827</td><td class="num">5.2</td><td>rejected</td></tr><tr><td>Weight decay</td><td class="num">0.6345</td><td>N/A</td><td>N/A</td><td class="num">NaN</td><td class="num">1.0</td><td>Dimensionality collapse</td></tr><tr><td>Dropout and weight decay</td><td class="num">0.6479</td><td>N/A</td><td>N/A</td><td class="num">NaN</td><td class="num">1.0</td><td>Dimensionality collapse</td></tr><tr><td>Batch size 128</td><td class="num">0.0839</td><td class="num">0.311</td><td class="num">0.764</td><td class="num">0.794</td><td class="num">8.4</td><td>rejected</td></tr></tbody></table></div>
+        <p class="fig-note">Weight decay and dropout with weight decay collapsed to a constant embedding: the validation latents have zero variance in all five dimensions, a single cluster label, and eigenvalue 1e-12 in every direction. Silhouette and spatial coherence are undefined for a single-cluster partition, and the effective-rank ratio is undefined because the covariance carries no variance to distribute across the latent directions.</p>
+      </details>
+      <details class="comparison" id="stage3-det-latent">
+        <summary>D · Latent size</summary>
+        <div class="table-scroll"><table><thead><tr><th>z</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai Ṽ</th><th class="num">Erank</th><th class="num">κ</th></tr></thead><tbody><tr><td>3</td><td class="num">0.0814</td><td class="num">0.318</td><td class="num">0.695</td><td class="num">0.701</td><td class="num">0.873</td><td class="num">3.8</td></tr><tr><td>5</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.695</td><td class="num">0.820</td><td class="num">5.5</td></tr><tr><td>7</td><td class="num">0.0651</td><td class="num">0.262</td><td class="num">0.751</td><td class="num">0.694</td><td class="num">0.784</td><td class="num">7.6</td></tr><tr><td>10</td><td class="num">0.0623</td><td class="num">0.270</td><td class="num">0.696</td><td class="num">0.672</td><td class="num">0.647</td><td class="num">28.8</td></tr></tbody></table></div>
 
-<h3>Training settings</h3><div class="table-scroll"><table><thead><tr><th>Run</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">&kappa;</th><th>Outcome</th></tr></thead><tbody><tr><td>Reference</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.820</td><td class="num">5.5</td><td>retained</td></tr><tr><td>Lower learning rate</td><td class="num">0.0909</td><td class="num">0.305</td><td class="num">0.830</td><td class="num">0.711</td><td class="num">9.1</td><td>rejected</td></tr><tr><td>Dropout</td><td class="num">0.0919</td><td class="num">0.254</td><td class="num">0.698</td><td class="num">0.827</td><td class="num">5.2</td><td>rejected</td></tr><tr><td>Weight decay</td><td class="num">0.6345</td><td>N/A</td><td>N/A</td><td class="num">NaN</td><td class="num">1.0</td><td>Dimensionality collapse</td></tr><tr><td>Dropout and weight decay</td><td class="num">0.6479</td><td>N/A</td><td>N/A</td><td class="num">NaN</td><td class="num">1.0</td><td>Dimensionality collapse</td></tr><tr><td>Batch size 128</td><td class="num">0.0839</td><td class="num">0.311</td><td class="num">0.764</td><td class="num">0.794</td><td class="num">8.4</td><td>rejected</td></tr></tbody></table></div><p class="fig-note">Weight decay and dropout with weight decay collapsed to a constant embedding: the validation latents have zero variance in all five dimensions, a single cluster label, and eigenvalue 1e-12 in every direction. Silhouette and spatial coherence are undefined for a single-cluster partition, and the effective-rank ratio is undefined because the covariance carries no variance to distribute across the latent directions.</p>
-<h3>Latent dimensionality</h3><div class="table-scroll"><table><thead><tr><th>z</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai V&#771;</th><th class="num">Erank</th><th class="num">&kappa;</th></tr></thead><tbody><tr><td>3</td><td class="num">0.0814</td><td class="num">0.318</td><td class="num">0.695</td><td class="num">0.701</td><td class="num">0.873</td><td class="num">3.8</td></tr><tr><td>5</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.695</td><td class="num">0.820</td><td class="num">5.5</td></tr><tr><td>7</td><td class="num">0.0651</td><td class="num">0.262</td><td class="num">0.751</td><td class="num">0.694</td><td class="num">0.784</td><td class="num">7.6</td></tr><tr><td>10</td><td class="num">0.0623</td><td class="num">0.270</td><td class="num">0.696</td><td class="num">0.672</td><td class="num">0.647</td><td class="num">28.8</td></tr></tbody></table></div>
-<h3>Kernel size</h3><div class="table-scroll"><table><thead><tr><th>k</th><th class="num">Parameters</th><th class="num">RF days</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">&kappa;</th></tr></thead><tbody><tr><td>3</td><td class="num">8,613,963</td><td class="num">255</td><td class="num">0.0793</td><td class="num">0.290</td><td class="num">0.764</td><td class="num">0.727</td><td class="num">11.72</td></tr><tr><td>7</td><td class="num">10,532,427</td><td class="num">763</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.820</td><td class="num">5.5</td></tr><tr><td>15</td><td class="num">14,369,355</td><td class="num">1,779</td><td class="num">0.0665</td><td class="num">0.254</td><td class="num">0.649</td><td class="num">0.738</td><td class="num">11.17</td></tr><tr><td>30</td><td class="num">21,563,595</td><td class="num">3,684</td><td class="num">0.1544</td><td class="num">0.293</td><td class="num">0.741</td><td class="num">0.624</td><td class="num">15.54</td></tr></tbody></table></div></section>
+      </details>
+      <details class="comparison" id="stage3-det-kernel">
+        <summary>Kernel size</summary>
+        <div class="table-scroll"><table><thead><tr><th>k</th><th class="num">Parameters</th><th class="num">RF days</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">κ</th></tr></thead><tbody><tr><td>3</td><td class="num">8,613,963</td><td class="num">255</td><td class="num">0.0793</td><td class="num">0.290</td><td class="num">0.764</td><td class="num">0.727</td><td class="num">11.72</td></tr><tr><td>7</td><td class="num">10,532,427</td><td class="num">763</td><td class="num">0.0685</td><td class="num">0.279</td><td class="num">0.727</td><td class="num">0.820</td><td class="num">5.5</td></tr><tr><td>15</td><td class="num">14,369,355</td><td class="num">1,779</td><td class="num">0.0665</td><td class="num">0.254</td><td class="num">0.649</td><td class="num">0.738</td><td class="num">11.17</td></tr><tr><td>30</td><td class="num">21,563,595</td><td class="num">3,684</td><td class="num">0.1544</td><td class="num">0.293</td><td class="num">0.741</td><td class="num">0.624</td><td class="num">15.54</td></tr></tbody></table></div>
 
-<section id="results-stage3-vae"><h2>Stage 3: variational refinement</h2><h3>Depth and width</h3><div class="table-scroll"><table><thead><tr><th>Phase</th><th>Configuration</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">&kappa;</th></tr></thead><tbody><tr><td>A</td><td>depth_2</td><td class="num">28,554,512</td><td class="num">0.0657</td><td class="num">0.287</td><td class="num">0.621</td><td class="num">0.956</td><td class="num">2.13</td></tr><tr><td>A</td><td>depth_3</td><td class="num">28,669,392</td><td class="num">0.0700</td><td class="num">0.316</td><td class="num">0.669</td><td class="num">0.943</td><td class="num">2.46</td></tr><tr><td>A</td><td>depth_4</td><td class="num">29,161,424</td><td class="num">0.0706</td><td class="num">0.293</td><td class="num">0.626</td><td class="num">0.945</td><td class="num">2.36</td></tr><tr><td>A</td><td>depth_5</td><td class="num">15,802,576</td><td class="num">0.0760</td><td class="num">0.269</td><td class="num">0.647</td><td class="num">0.940</td><td class="num">2.59</td></tr><tr><td>A</td><td>depth_6 reference</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>A</td><td>depth_7</td><td class="num">6,980,304</td><td class="num">0.0778</td><td class="num">0.244</td><td class="num">0.637</td><td class="num">0.944</td><td class="num">2.41</td></tr><tr><td>A</td><td>depth_8</td><td class="num">6,121,936</td><td class="num">0.0823</td><td class="num">0.220</td><td class="num">0.611</td><td class="num">0.946</td><td class="num">2.41</td></tr><tr><td>B</td><td>width_narrow</td><td class="num">4,199,344</td><td class="num">0.1443</td><td class="num">0.297</td><td class="num">0.722</td><td class="num">0.867</td><td class="num">4.24</td></tr><tr><td>B</td><td>reference</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>B</td><td>width_wide</td><td class="num">16,249,328</td><td class="num">0.0599</td><td class="num">0.240</td><td class="num">0.559</td><td class="num">0.945</td><td class="num">2.51</td></tr></tbody></table></div>
-<h3>Training settings</h3><div class="table-scroll"><table><thead><tr><th>Run</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai V&#771;</th><th class="num">Erank</th><th class="num">&kappa;</th></tr></thead><tbody><tr><td>Reference</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.690</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>AdamW and weight decay</td><td class="num">0.0698</td><td class="num">0.273</td><td class="num">0.674</td><td class="num">0.658</td><td class="num">0.955</td><td class="num">2.39</td></tr><tr><td>AdamW, dropout and weight decay</td><td class="num">0.1013</td><td class="num">0.287</td><td class="num">0.663</td><td class="num">0.689</td><td class="num">0.936</td><td class="num">2.59</td></tr><tr><td>Batch size 128</td><td class="num">0.0808</td><td class="num">0.266</td><td class="num">0.710</td><td class="num">0.664</td><td class="num">0.922</td><td class="num">2.81</td></tr><tr><td>Dropout</td><td class="num">0.0975</td><td class="num">0.288</td><td class="num">0.658</td><td class="num">0.691</td><td class="num">0.937</td><td class="num">2.50</td></tr><tr><td>Lower learning rate</td><td class="num">0.1013</td><td class="num">0.282</td><td class="num">0.772</td><td class="num">0.698</td><td class="num">0.836</td><td class="num">5.40</td></tr></tbody></table></div>
-<h3>Latent dimensionality</h3><div class="table-scroll"><table><thead><tr><th>z</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai V&#771;</th><th class="num">Erank</th><th class="num">&kappa;</th></tr></thead><tbody><tr><td>3</td><td class="num">0.0936</td><td class="num">0.310</td><td class="num">0.709</td><td class="num">0.666</td><td class="num">0.949</td><td class="num">2.28</td></tr><tr><td>5</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.690</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>7</td><td class="num">0.0661</td><td class="num">0.238</td><td class="num">0.635</td><td class="num">0.692</td><td class="num">0.929</td><td class="num">3.60</td></tr><tr><td>10</td><td class="num">0.0653</td><td class="num">0.197</td><td class="num">0.603</td><td class="num">0.708</td><td class="num">0.930</td><td class="num">3.53</td></tr></tbody></table></div>
-<h3>Kernel size</h3><div class="table-scroll"><table><thead><tr><th>k</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">&kappa;</th></tr></thead><tbody><tr><td>3</td><td class="num">8,220,880</td><td class="num">0.0917</td><td class="num">0.298</td><td class="num">0.722</td><td class="num">0.887</td><td class="num">3.72</td></tr><tr><td>7</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>15</td><td class="num">12,403,408</td><td class="num">0.0709</td><td class="num">0.258</td><td class="num">0.640</td><td class="num">0.940</td><td class="num">2.40</td></tr><tr><td>30</td><td class="num">17,565,776</td><td class="num">0.0817</td><td class="num">0.265</td><td class="num">0.512</td><td class="num">0.783</td><td class="num">386.8</td></tr></tbody></table></div></section>
-</div></div>
-</section>
+      </details>
+    </details>
+    <details class="results" id="results-stage3-vae">
+      <summary>Variational refinement results</summary>
+      <p>Table 6.8 compares retained models and selected alternatives. The full comparisons below include the additional training runs.</p>
+      <details class="comparison" id="stage3-vae-depth">
+        <summary>A and B · Depth and width</summary>
+        <div class="table-scroll"><table><thead><tr><th>Phase</th><th>Configuration</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">κ</th></tr></thead><tbody><tr><td>A</td><td>depth_2</td><td class="num">28,554,512</td><td class="num">0.0657</td><td class="num">0.287</td><td class="num">0.621</td><td class="num">0.956</td><td class="num">2.13</td></tr><tr><td>A</td><td>depth_3</td><td class="num">28,669,392</td><td class="num">0.0700</td><td class="num">0.316</td><td class="num">0.669</td><td class="num">0.943</td><td class="num">2.46</td></tr><tr><td>A</td><td>depth_4</td><td class="num">29,161,424</td><td class="num">0.0706</td><td class="num">0.293</td><td class="num">0.626</td><td class="num">0.945</td><td class="num">2.36</td></tr><tr><td>A</td><td>depth_5</td><td class="num">15,802,576</td><td class="num">0.0760</td><td class="num">0.269</td><td class="num">0.647</td><td class="num">0.940</td><td class="num">2.59</td></tr><tr><td>A</td><td>depth_6 reference</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>A</td><td>depth_7</td><td class="num">6,980,304</td><td class="num">0.0778</td><td class="num">0.244</td><td class="num">0.637</td><td class="num">0.944</td><td class="num">2.41</td></tr><tr><td>A</td><td>depth_8</td><td class="num">6,121,936</td><td class="num">0.0823</td><td class="num">0.220</td><td class="num">0.611</td><td class="num">0.946</td><td class="num">2.41</td></tr><tr><td>B</td><td>width_narrow</td><td class="num">4,199,344</td><td class="num">0.1443</td><td class="num">0.297</td><td class="num">0.722</td><td class="num">0.867</td><td class="num">4.24</td></tr><tr><td>B</td><td>reference</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>B</td><td>width_wide</td><td class="num">16,249,328</td><td class="num">0.0599</td><td class="num">0.240</td><td class="num">0.559</td><td class="num">0.945</td><td class="num">2.51</td></tr></tbody></table></div>
+
+      </details>
+      <details class="comparison" id="stage3-vae-training">
+        <summary>C · Training settings</summary>
+        <div class="table-scroll"><table><thead><tr><th>Run</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai Ṽ</th><th class="num">Erank</th><th class="num">κ</th></tr></thead><tbody><tr><td>Reference</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.690</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>AdamW and weight decay</td><td class="num">0.0698</td><td class="num">0.273</td><td class="num">0.674</td><td class="num">0.658</td><td class="num">0.955</td><td class="num">2.39</td></tr><tr><td>AdamW, dropout and weight decay</td><td class="num">0.1013</td><td class="num">0.287</td><td class="num">0.663</td><td class="num">0.689</td><td class="num">0.936</td><td class="num">2.59</td></tr><tr><td>Batch size 128</td><td class="num">0.0808</td><td class="num">0.266</td><td class="num">0.710</td><td class="num">0.664</td><td class="num">0.922</td><td class="num">2.81</td></tr><tr><td>Dropout</td><td class="num">0.0975</td><td class="num">0.288</td><td class="num">0.658</td><td class="num">0.691</td><td class="num">0.937</td><td class="num">2.50</td></tr><tr><td>Lower learning rate</td><td class="num">0.1013</td><td class="num">0.282</td><td class="num">0.772</td><td class="num">0.698</td><td class="num">0.836</td><td class="num">5.40</td></tr></tbody></table></div>
+
+      </details>
+      <details class="comparison" id="stage3-vae-latent">
+        <summary>D · Latent size</summary>
+        <div class="table-scroll"><table><thead><tr><th>z</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Pillai Ṽ</th><th class="num">Erank</th><th class="num">κ</th></tr></thead><tbody><tr><td>3</td><td class="num">0.0936</td><td class="num">0.310</td><td class="num">0.709</td><td class="num">0.666</td><td class="num">0.949</td><td class="num">2.28</td></tr><tr><td>5</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.690</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>7</td><td class="num">0.0661</td><td class="num">0.238</td><td class="num">0.635</td><td class="num">0.692</td><td class="num">0.929</td><td class="num">3.60</td></tr><tr><td>10</td><td class="num">0.0653</td><td class="num">0.197</td><td class="num">0.603</td><td class="num">0.708</td><td class="num">0.930</td><td class="num">3.53</td></tr></tbody></table></div>
+
+      </details>
+      <details class="comparison" id="stage3-vae-kernel">
+        <summary>Kernel size</summary>
+        <div class="table-scroll"><table><thead><tr><th>k</th><th class="num">Parameters</th><th class="num">FVU</th><th class="num">Silhouette</th><th class="num">Spatial r</th><th class="num">Erank</th><th class="num">κ</th></tr></thead><tbody><tr><td>3</td><td class="num">8,220,880</td><td class="num">0.0917</td><td class="num">0.298</td><td class="num">0.722</td><td class="num">0.887</td><td class="num">3.72</td></tr><tr><td>7</td><td class="num">9,615,056</td><td class="num">0.0700</td><td class="num">0.289</td><td class="num">0.659</td><td class="num">0.943</td><td class="num">2.68</td></tr><tr><td>15</td><td class="num">12,403,408</td><td class="num">0.0709</td><td class="num">0.258</td><td class="num">0.640</td><td class="num">0.940</td><td class="num">2.40</td></tr><tr><td>30</td><td class="num">17,565,776</td><td class="num">0.0817</td><td class="num">0.265</td><td class="num">0.512</td><td class="num">0.783</td><td class="num">386.8</td></tr></tbody></table></div>
+
+      </details>
+    </details>
+    <a class="next" href="#final-model">Selected model · Explore the reconstructions →</a>
+  </section>
+
+  <section id="final-model" class="stage" aria-labelledby="heading4">
+    <div class="ref-line">Selection 6.4.4 <span>Architecture 6.4.5</span> <span>Figure 6.13 · Table 6.9</span> <a href="#recon-viewer">Test sites · Table 6.10 ↓</a></div>
+    <h2 id="heading4">The selected deterministic autoencoder</h2>
+    <p class="decision">The deterministic model had a longer receptive field than the variational model (763 versus 379 days). It also achieved higher spatial coherence (0.727 versus 0.659) and lower validation FVU (0.0685 versus 0.0700). The five-dimensional embeddings from this model were used for regionalisation.</p>
+    <div class="model-host"></div>
+    <div id="test-sites" class="results">
+      <h3>Test-site reconstructions</h3>
+      <p>Section 6.4.6 reports the test results in Table 6.10. Choose an individual site and time window below. Figure 6.15 in the thesis shows annual cycles averaged across sites and years.</p>
+      <div id="recon-viewer"></div>
+      <p class="fig-note">Each channel label reports the FVU across the test set. The curves show the selected site.</p>
+    </div>
+    <a class="next" href="#stage1">↑ Return to Stage 1</a>
+  </section>
+  <aside class="validation-note"><strong>About the results.</strong> The results shown here precede deduplication. A lower fraction of variance unexplained (FVU) indicates more accurate reconstruction. Training records also occurred at 37.0% of validation sites and 35.8% of test sites. Section 6.4.4 reports the separate check after deduplication.</aside>
 </main>
 
 <footer class="site-footer">
@@ -192,9 +227,9 @@
 </footer>
 
 <script src="js/arch-data.js"></script>
-<script src="js/arch-engine.js"></script>
+<script src="js/arch-engine.js?v=stages"></script>
 <script src="js/blocks.js"></script>
-<script src="js/arch-page.js"></script>
+<script src="js/arch-page.js?v=stages"></script>
 <script src="js/recon.js"></script>
 </body>
 </html>

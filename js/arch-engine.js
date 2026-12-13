@@ -125,46 +125,49 @@
       });
     }
 
+    var sum = spec.id === 'parallel-sum';
+    var direct = spec.id === 'dilated-b';
+    var gap = spec.reduction === 'gap';
+    var lastLayer = spec.layers[spec.layers.length - 1];
+    var pooledLength = gap ? 1 : (spec.reduction === 'adaptive' || spec.parallel) ? 109 : lastLayer.len;
     if (spec.heads === 6) {
-      top.push({ kind: 'merge', type: 'merge', label: 'concatenate',
-                 sub: '6 x 27,904', detail: 'six heads joined' });
-    } else if (spec.parallel) {
-      var isSum = /summ?ed|\bsum\b/i.test(spec.reductionText || '') || spec.reduction === 'sum';
-      top.push({ kind: 'merge', type: 'merge',
-                 label: isSum ? 'sum branches' : 'concat + 1x1',
-                 sub: 'both pooled to 109' });
+      top.push({ kind: 'merge', type: 'merge', label: 'concatenate', sub: '6 x 27,904' });
+    } else if (spec.parallel && !sum) {
+      top.push({ kind: 'merge', type: 'merge', label: 'concat + 1x1', sub: 'pooled to 109' });
+    } else if (spec.reduction === 'adaptive' || gap) {
+      top.push({ kind: 'pool', type: 'pool', label: gap ? 'global average' : 'adaptive pool',
+                 sub: fmt(lastLayer.len) + ' to ' + pooledLength });
     }
 
-    var lastLayer = (lanes[0].layers[lanes[0].layers.length - 1]) || { len: INPUT_LEN, width: 256 };
-    if (spec.reduction === 'adaptive') {
-      top.push({ kind: 'pool', type: 'pool', label: 'adaptive pool',
-                 sub: fmt(lastLayer.len) + ' to 109' });
-    } else if (spec.reduction === 'gap') {
-      top.push({ kind: 'pool', type: 'pool', label: 'global average',
-                 sub: fmt(lastLayer.len) + ' to 1', lossy: true });
+    // The parallel sum has two independent bridges before the join.
+    if (sum) {
+      top.push({ kind: 'pool', type: 'pool', label: 'pool each path', sub: '128 x 109', paired: true });
+      top.push({ kind: 'mlp', type: 'mlp', label: 'two bridges', sub: '13,952 to 5', paired: true });
+      top.push({ kind: 'merge', type: 'merge', label: 'add vectors', sub: 'z A + z B' });
+    } else {
+      top.push({ kind: 'flatten', type: 'flat', label: 'flatten', sub: fmt(spec.bridgeIn) });
+      top.push({ kind: 'mlp', type: 'mlp', label: direct ? 'direct linear' : 'MLP bridge',
+                 sub: fmt(spec.bridgeIn) + ' to ' + fmt(direct ? spec.z : spec.bridgeHidden) });
     }
-
-    top.push({ kind: 'flatten', type: 'flat', label: 'flatten', sub: fmt(spec.bridgeIn) });
-    top.push({ kind: 'mlp', type: 'mlp', label: 'MLP bridge',
-               sub: fmt(spec.bridgeIn) + ' to ' + fmt(spec.bridgeHidden) });
     top.push({ kind: 'latent', type: 'latent',
-               label: spec.pipeline === 'variational' ? 'latent, mu and logvar' : 'latent',
+               label: spec.pipeline === 'variational' ? 'latent (VAE)' : 'latent',
                sub: 'z = ' + spec.z });
 
-    /* decoder mirrors the encoder */
     var bot = [];
-    bot.push({ kind: 'mlp', type: 'mlp', label: 'MLP',
-               sub: fmt(spec.bridgeHidden) + ' to ' + fmt(spec.bridgeIn) });
-    bot.push({ kind: 'reshape', type: 'flat', label: 'reshape',
-               sub: fmt(lastLayer.width) + ' x ' + fmt(spec.reduction === 'builtin' || spec.reduction === 'flatten' ? lastLayer.len : 109) });
+    if (sum) bot.push({ kind: 'merge', type: 'merge', label: 'split branches', sub: 'two paths' });
+    bot.push({ kind: 'mlp', type: 'mlp', label: direct ? 'linear' : sum ? 'two bridges' : 'MLP',
+               sub: fmt(direct ? spec.z : spec.bridgeHidden) + ' to ' + fmt(spec.bridgeIn), paired: sum });
     if (spec.heads === 6) {
       bot.push({ kind: 'merge', type: 'merge', label: 'split to 6 heads', sub: 'one per variable' });
-    } else if (spec.parallel) {
+    }
+    bot.push({ kind: 'reshape', type: 'flat', label: spec.heads === 6 ? 'each head' : 'reshape',
+               sub: fmt(lastLayer.width) + ' x ' + fmt(pooledLength), paired: sum });
+    if (spec.parallel && !sum) {
       bot.push({ kind: 'merge', type: 'merge', label: 'split branches', sub: 'two paths' });
     }
-    if (spec.reduction === 'adaptive' || spec.reduction === 'gap') {
-      bot.push({ kind: 'interp', type: 'pool', label: 'interpolate',
-                 sub: 'linear, no weights' });
+    if (spec.reduction === 'adaptive' || gap) {
+      bot.push({ kind: 'interp', type: 'pool', label: gap ? 'broadcast' : 'interpolate',
+                 sub: pooledLength + ' to ' + fmt(lastLayer.len) });
     }
     for (var r = depth - 1; r >= 0; r--) {
       var dcells = lanes.map(function (lane) {
@@ -201,7 +204,7 @@
     var cols = buildColumns(spec);
     var total = cols.top.length + cols.bot.length;
 
-    var playing = false, t = 0, raf = null, lastTime = 0;
+    var playing = false, destroyed = false, t = 0, raf = null, lastTime = 0;
     var speed = opts.speed || 0.85;
     var W = 0, H = 0, dpr = 1;
 
@@ -232,19 +235,19 @@
       var nLanes = cols.lanes.length;
       var laneH = rowH / nLanes;
 
-      function place(list, top) {
+      function place(list, top, reverse) {
         var n = list.length;
         var avail = W - padX * 2;
         var slot = avail / n;
         var boxW = Math.min(slot * 0.70, 54);
         return list.map(function (col, i) {
-          var cx = padX + slot * (i + 0.5);
+          var cx = padX + slot * ((reverse ? n - 1 - i : i) + 0.5);
           return { col: col, cx: cx, w: boxW, x: cx - boxW / 2, rowTop: top, rowH: rowH, laneH: laneH };
         });
       }
       return {
         top: place(cols.top, padTop),
-        bot: place(cols.bot, padTop + rowH + rowGap),
+        bot: place(cols.bot, padTop + rowH + rowGap, true),
         padX: padX, rowH: rowH, laneH: laneH, nLanes: nLanes
       };
     }
@@ -436,8 +439,9 @@
               if (!cell) return;
               var b = laneBox(g, li, cell.width);
               ctx.beginPath();
-              ctx.moveTo(g.x - 11, b.y + b.h / 2);
-              ctx.lineTo(g.x, b.y + b.h / 2);
+              var edge = isBottom ? g.x + g.w : g.x;
+              ctx.moveTo(edge + (isBottom ? 11 : -11), b.y + b.h / 2);
+              ctx.lineTo(edge, b.y + b.h / 2);
               ctx.stroke();
             });
             ctx.globalAlpha = 1;
@@ -502,6 +506,16 @@
                 drawKernel(g.x, topBox.y - 6, g.w, col.k, col.d, progress);
               }
             }
+          } else if (col.paired) {
+            for (var path = 0; path < 2; path++) {
+              var laneTop = g.rowTop + path * g.laneH;
+              if (col.type === 'mlp') {
+                drawFan({ x: g.x, w: g.w, rowTop: laneTop, rowH: g.laneH }, progress);
+              } else {
+                drawSlab({ x: g.x, y: laneTop + 0.22 * g.laneH, w: g.w, h: g.laneH * 0.56 },
+                  colour, progress, active);
+              }
+            }
           } else if (col.kind === 'merge') {
             drawMerge(g, progress, isBottom);
           } else if (col.type === 'latent') {
@@ -516,13 +530,13 @@
           /* labels, always on the outward side of the row */
           ctx.textAlign = 'center';
           var labelY = isBottom ? g.rowTop + g.rowH + 13 : g.rowTop - 15;
-          var subY = isBottom ? g.rowTop + g.rowH + 23 : g.rowTop - 5;
+          var subY = isBottom ? g.rowTop + g.rowH + 25 : g.rowTop - 3;
           ctx.fillStyle = active ? ink : muted;
-          ctx.font = (active ? '600 ' : '') + '9px ' + font;
-          ctx.fillText(col.label, g.cx, labelY);
-          ctx.font = '8.5px ' + mono;
+          ctx.font = (active ? '600 ' : '') + '10.5px ' + font;
+          ctx.fillText(col.label, g.cx, labelY, g.w / 0.70 - 1);
+          ctx.font = '9.5px ' + mono;
           ctx.fillStyle = muted;
-          ctx.fillText(col.sub || '', g.cx, subY);
+          ctx.fillText(col.sub || '', g.cx, subY, g.w / 0.70 - 1);
           if (col.d && col.d > 1 && !isBottom) {
             ctx.fillStyle = cssVar('--d-dilated', '#8C6B2F');
             ctx.font = '600 8px ' + mono;
@@ -582,7 +596,7 @@
       raf = requestAnimationFrame(tick);
     }
 
-    function play() { if (!playing) { playing = true; lastTime = 0; raf = requestAnimationFrame(tick); } }
+    function play() { if (!destroyed && !playing) { playing = true; lastTime = 0; raf = requestAnimationFrame(tick); } }
     function pause() { playing = false; if (raf) cancelAnimationFrame(raf); raf = null; }
     function seek(f) {
       t = Math.max(0, Math.min(total - 0.001, f * total));
@@ -619,7 +633,7 @@
         total = cols.top.length + cols.bot.length; t = 0; draw();
       },
       destroy: function () {
-        pause(); io.disconnect();
+        destroyed = true; pause(); io.disconnect();
         if (ro) ro.disconnect();
         window.removeEventListener('resize', resize);
       }
