@@ -185,14 +185,10 @@
     <article id="activation" aria-labelledby="activation-title">
       <div class="byline"><span>Encoder &nbsp; / &nbsp; 05 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="activation-title">Nonlinear activation</h2>
-      <p>An activation changes how strongly a filter response passes to the next layer. The Gaussian error linear unit (GELU) lets large positive values pass almost unchanged and moves large negative values towards zero.</p>
+      <p>An activation changes how strongly a filter response passes to the next layer. Nonlinear activation functions allow the network to model nonlinear relationships between climate variables. The Gaussian error linear unit (GELU) lets large positive values pass almost unchanged and moves large negative values towards zero.</p>
       <div class="application">
         <h3>Encoder and bridge · Section 6.4.5 · Figure 6.13</h3>
         <p>The <a href="architectures.html#final-model">final model</a> used GELU after each encoder convolution and in the hidden layer of the bridge. This allowed the model to respond differently to the same temperature on a humid day and on a dry day.</p>
-        <details>
-          <summary>How were the five coordinates produced?</summary>
-          <p>A linear layer produced the five coordinates in the final model. <a href="architectures.html#arch-dilated-b">Dilated B</a> skipped the hidden layer and mapped the flattened feature maps directly to the embedding.</p>
-        </details>
       </div>
       <div class="demo">
         <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Nonlinear activation animation"><canvas aria-label="Animation of the GELU activation curve with a value sweeping along it, compared against the identity line" class="op" data-block="gelu" data-display-min-width="640" data-display-scale="1.5" data-general="true" data-period="7" role="img"></canvas></div>
