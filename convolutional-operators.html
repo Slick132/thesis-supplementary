@@ -296,7 +296,7 @@
       <p>Flattening places all the values from the feature maps into one list. The fully connected layers, called the bridge, then learn how to combine values from different channels and times into a short description of the site.</p>
       <div class="application">
         <h3>Stage 1 and final model · Section 5.3.2.5 · Table 6.9</h3>
-        <p>The <a href="architectures.html#final-model">final model</a> flattened 256 feature maps with 109 positions each into 27,904 values. The bridge combined them through 128 hidden units to produce the <strong>five coordinates</strong> used to cluster sites.</p>
+        <p>Flattening was used across all three stages of the architecture search. For example, the <a href="architectures.html#final-model">final model</a> flattened 256 feature maps with 109 positions each into 27,904 values. The fully connected bridge reduced these values to <strong>five coordinates</strong> through a hidden layer of 128 units.</p>
         <details>
           <summary>How did the two Stage 1 encoders differ?</summary>
           <p>The <a href="architectures.html#arch-stage1-single-head">single-head encoder</a> also passed 27,904 values to the bridge. The <a href="architectures.html#arch-stage1-multi-head">multi-head encoder</a> joined six lists of that size, giving 167,424 values.</p>
