@@ -38,10 +38,10 @@ const f=Object.fromEntries(Object.keys(frames[lower]).map(key=>[key,interpolate(
  $('rec').textContent=f.reconstruction.toFixed(3);$('kl').textContent=f.kl.toFixed(3)+' nats';$('total').textContent=f.loss.toFixed(3);
 }
 function stop(){playing=false;cancelAnimationFrame(timer);timer=null;$('play').textContent='Play training';$('play').setAttribute('aria-pressed','false')}
-const note='Smooth visual interpolation between recorded checkpoints; intermediate values are not additional training measurements.';
+const note='Playback moves smoothly between recorded training steps. Intermediate values are interpolated.';
 $('stage').textContent=note;
-$('play').onclick=()=>{if(playing){stop();return}if(frame>=frames.length-1)frame=0;playing=true;$('play').textContent='Pause';$('play').setAttribute('aria-pressed','true');let last=performance.now();
-function tick(now){if(!playing)return;frame=Math.min(frames.length-1,frame+Math.min(now-last,100)/980);last=now;render();if(frame>=frames.length-1){stop();return}timer=requestAnimationFrame(tick)}timer=requestAnimationFrame(tick)};
+$('play').onclick=()=>{if(playing){stop();return}if(frame>=frames.length-1)frame=0;playing=true;$('play').textContent='Pause';$('play').setAttribute('aria-pressed','true');let last=null;
+function tick(now){if(!playing)return;if(last===null)last=now;frame=Math.min(frames.length-1,frame+Math.min(now-last,100)/980);last=now;render();if(frame>=frames.length-1){stop();return}timer=requestAnimationFrame(tick)}timer=requestAnimationFrame(tick)};
 $('reset').onclick=()=>{stop();frame=0;render()};$('step').oninput=()=>{stop();frame=+$('step').value;render()};
 $('observation').onchange=()=>{selected=+$('observation').value;render()};$('zoom').oninput=render;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});render();

@@ -3,39 +3,105 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Variational autoencoders | Environmental regionalisation supplementary material</title>
-<meta name="description" content="Kullback-Leibler divergence background and extended variational-autoencoder examples.">
+<meta name="description" content="How a variational autoencoder learns a distribution for each climate record, samples an embedding and balances reconstruction with regularisation.">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
 <link rel="stylesheet" href="css/styles.css"><script defer src="js/site-nav.js"></script>
 <link rel="stylesheet" href="css/kl-demo.css">
-<script defer src="js/kl-demo.js"></script>
+<script defer src="js/kl-demo.js?v=vae-flow"></script>
 <link rel="stylesheet" href="css/vae-training.css">
 <script defer src="js/vae-training-data.js"></script>
-<script defer src="js/vae-training.js"></script>
+<script defer src="js/vae-training.js?v=vae-flow"></script>
 <script defer src="js/blocks.js"></script>
 <link rel="stylesheet" href="css/thesis-guide.css">
+<style>
+  .vae-more { margin: 1rem 0; }
+  .vae-more > div { padding: 0 16px 4px; }
+  .vae-more .eq { background: var(--page); }
+  #reparameterisation { margin: 1rem 0; }
+  #kl-demo h3 { margin-top: 0; }
+  .kl-scores small { display: block; color: var(--muted); }
+  @media (max-width: 540px) {
+    .vae-training .vt-metrics { grid-template-columns: 1fr; }
+    .vae-training .vt-metrics > div { display: flex; align-items: center; justify-content: space-between; }
+    .vae-training .vt-metrics strong { font-size: .96rem; }
+    .vae-training .vt-network { gap: 4px; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); }
+    .vae-training .vt-node { padding: 8px 2px; overflow-wrap: anywhere; }
+    .vae-training .vt-node strong { font-size: .75rem; }
+  }
+</style>
 </head>
 <body data-page="vae">
 <header class="site-header"><div class="wrap"><a class="brand" href="index.html">Environmental regionalisation <span>supplementary material</span></a></div></header>
 <main>
-<section class="hero"><div class="wrap"><p class="eyebrow">Machine-learning guide</p><h1>Variational autoencoders</h1><p class="lede">A variational autoencoder represents each input by a probability distribution. The examples show how the model learns these distributions and samples from them to generate reconstructions.</p></div></section>
+<section class="hero"><div class="wrap"><p class="eyebrow">Machine-learning guide</p><h1>Variational autoencoders</h1><p class="lede">A deterministic autoencoder assigns one point to each climate record. A variational autoencoder (VAE) learns a distribution of possible points for each record. During training, the decoder reconstructs the record from a point sampled from that distribution.</p></div></section>
   <div class="wrap layout">
     <aside class="toc" aria-label="Page contents"><strong>On this page</strong>
-    <a href="#application">Application in this thesis</a><a href="#entropy">Entropy and cross-entropy</a><a href="#kl">Kullback-Leibler divergence</a><a href="#gaussian">Gaussian example</a><a href="#history">Historical note</a><a href="#distribution">Latent distributions</a><a href="#generation">Generation and visualisation</a><a href="#interpolation">Latent interpolation</a></aside>
+      <a href="#application">Application in this thesis</a>
+      <a href="#objective">The two training goals</a>
+      <a href="#entropy">Entropy and cross-entropy</a>
+      <a href="#kl">Kullback-Leibler divergence</a>
+      <a href="#gaussian">Gaussian example</a>
+      <a href="#distribution">Sampling an embedding</a>
+      <a href="#training">Training example</a>
+      <a href="#generation">Handwritten digits</a>
+      <a href="#interpolation">Latent interpolation</a>
+      <a href="#history">Historical note</a>
+      <a href="#sources">Sources</a>
+    </aside>
     <div class="longform">
     <aside class="thesis-application" id="application" aria-labelledby="application-title">
       <h2 id="application-title">Application in this thesis</h2>
-      <p>The study tested whether regularising the latent distributions would encourage gradual changes between nearby embeddings. The learnt standard deviations were close to zero, so the variational encoder behaved almost deterministically.</p>
-      <p>The study selected the <a href="architectures.html#final-model">deterministic model</a> for its higher spatial coherence and slightly lower validation reconstruction error. Its receptive field also spanned 763 days compared with 379 days for the variational model.</p>
-      <p class="thesis-ref">Sections 5.3.2.1 and 6.4.4 · <a href="architectures.html#stage3">Stage 3 designs</a></p>
+      <p>The study used the distance between embeddings to group sites with similar climates. For that comparison to make sense, small changes in an embedding should generally lead to small changes in the reconstructed climate record. The study tested whether training a VAE encouraged this behaviour.</p>
+      <p>The VAE learnt standard deviations close to zero, so sampling had little effect on the embedding for a given site. The study selected the <a href="architectures.html#final-model">deterministic autoencoder</a> for its higher spatial coherence and slightly lower validation reconstruction error. Its receptive field also spanned 763 days compared with 379 days for the VAE.</p>
+      <p class="thesis-ref">Sections 3.1.11, 5.3.2.1, 5.3.2.2 and 6.4.4 · <a href="architectures.html#stage3">Compare the Stage 3 designs</a></p>
     </aside>
 
-      <section id="entropy"><h2>Entropy and cross-entropy</h2><p>Let <i>X</i> be a discrete random variable with probability distribution <i>P</i> and probability mass function <i>p</i>(<i>x</i>). Entropy measures the average uncertainty associated with the possible outcomes.</p><div class="eq"><math display="block"><mi>H</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><mo>&minus;</mo><munder><mo>&sum;</mo><mrow><mi>x</mi><mo>&isin;</mo><mi>𝒳</mi></mrow></munder><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>log</mi><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math></div><p>A distribution concentrated on one outcome has zero entropy. A more even distribution generally has greater entropy. Base-two logarithms express entropy in bits, while natural logarithms express entropy in nats.</p><p>Suppose that a distribution <i>Q</i>, with probability mass function <i>q</i>(<i>x</i>), approximates <i>P</i>. The cross-entropy is the expected coding cost when <i>Q</i> represents observations drawn from <i>P</i>.</p><div class="eq"><math display="block"><mi>H</mi><mo stretchy="false">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>=</mo><mo>&minus;</mo><munder><mo>&sum;</mo><mrow><mi>x</mi><mo>&isin;</mo><mi>𝒳</mi></mrow></munder><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>log</mi><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math></div></section>
-      <section id="kl"><h2>Kullback-Leibler divergence</h2><p>The difference between cross-entropy and the entropy of <i>P</i> is the Kullback-Leibler divergence.</p><p><strong>What it measures:</strong> D<sub>KL</sub>(P‖Q) measures the expected extra logarithmic loss from using <i>Q</i> instead of <i>P</i> to describe observations drawn from <i>P</i>. It compares the probabilities assigned to the same outcomes, giving more weight to outcomes that occur more often under <i>P</i>. Assigning very little probability under <i>Q</i> to outcomes that are common under <i>P</i> incurs a large penalty.</p><div class="eq"><math display="block"><msub><mi>D</mi><mi>KL</mi></msub><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">&Vert;</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>&minus;</mo><mi>H</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>&sum;</mo><mrow><mi>x</mi><mo>&isin;</mo><mi>𝒳</mi></mrow></munder><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>log</mi><mfrac><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac></math></div><p>For continuous distributions, the summation becomes an integral over their probability density functions.</p><div class="eq"><math display="block"><msub><mi>D</mi><mi>KL</mi></msub><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">&Vert;</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>=</mo><mo>&int;</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>log</mi><mfrac><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac><mi>d</mi><mi>x</mi></math></div><p>The divergence is non-negative and equals zero only when the two distributions are equal almost everywhere. It is not a distance metric because it is directed and generally asymmetric.</p><div class="eq"><math display="block"><msub><mi>D</mi><mi>KL</mi></msub><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">&Vert;</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>&ne;</mo><msub><mi>D</mi><mi>KL</mi></msub><mo stretchy="false">(</mo><mi>Q</mi><mo stretchy="false">&Vert;</mo><mi>P</mi><mo stretchy="false">)</mo></math></div>
-<p>A value of zero means the distributions match. Larger values indicate a greater mismatch in this direction; there is no universal threshold for an acceptable value. With natural logarithms, divergence is measured in nats. The two directions can sometimes be equal, even for different distributions, but equality does not hold in general.</p>
+    <section id="objective">
+      <h2>The two training goals</h2>
+      <p>Suppose two sites have similar temperatures but different rainfall patterns. To reconstruct both records accurately, the decoder needs enough information in each sampled point to distinguish the wetter site from the drier one.</p>
+      <p>The encoder learns a distribution for each site, called the <em>approximate posterior</em>. A second training goal is to keep these distributions close to a shared reference distribution, the <em>prior</em>. If every site matched the prior exactly, the decoder would have no way to tell the sites apart from the samples.</p>
+      <p>The VAE therefore balances reconstruction error against a penalty for departing from the prior. Entropy and cross-entropy explain how the VAE measures that departure.</p>
+    </section>
+
+    <section id="entropy">
+      <h2>Entropy and cross-entropy</h2>
+      <p>To see how to measure a mismatch between distributions, consider a simpler example. Suppose 20% of days at a site are wet and 80% are dry. Call this distribution <i>P</i>.</p>
+      <p><strong>Entropy</strong> measures the average uncertainty about whether a day is wet or dry. If every day were dry, the uncertainty would be zero. With a 20% chance of rain, the entropy is about 0.72 bits per day. One bit is the uncertainty of a choice between two equally likely outcomes.</p>
+      <p><strong>Cross-entropy</strong> measures the average cost of describing the same outcomes using a second distribution, <i>Q</i>. Suppose <i>Q</i> gives wet and dry days equal probabilities. Describing the days now costs one bit per day on average.</p>
+      <details class="prompt-card vae-more">
+        <summary>How the two values are calculated</summary>
+        <div>
+          <p>Let <i>X</i> be a discrete random variable with a set of possible outcomes 𝒳. For each outcome <i>x</i>, the probabilities under <i>P</i> and <i>Q</i> are <i>p</i>(<i>x</i>) and <i>q</i>(<i>x</i>). Entropy averages the information content of each outcome under <i>P</i>.</p>
+          <div class="eq"><math display="block"><mi>H</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><mo>&minus;</mo><munder><mo>&sum;</mo><mrow><mi>x</mi><mo>&isin;</mo><mi>𝒳</mi></mrow></munder><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>log</mi><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math></div>
+          <p>Cross-entropy keeps the same frequencies but uses the probabilities assigned by <i>Q</i> inside the logarithm.</p>
+          <div class="eq"><math display="block"><mi>H</mi><mo stretchy="false">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>=</mo><mo>&minus;</mo><munder><mo>&sum;</mo><mrow><mi>x</mi><mo>&isin;</mo><mi>𝒳</mi></mrow></munder><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>log</mi><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math></div>
+          <p>Base-two logarithms give the values in bits. Natural logarithms give the values in nats, the unit used in the interactive examples below.</p>
+        </div>
+      </details>
+    </section>
+
+    <section id="kl">
+      <h2>Kullback-Leibler divergence</h2>
+      <p>Using <i>Q</i> costs an extra 0.28 bits per day on average. That extra cost is the <strong>Kullback-Leibler (KL) divergence</strong> from <i>P</i> to <i>Q</i>. It equals the cross-entropy minus the entropy of <i>P</i>.</p>
+      <p>The order matters because the first distribution determines how much weight each outcome receives. For example, a very low probability of rain under <i>Q</i> carries a large penalty if rain is frequent under <i>P</i>.</p>
+      <details class="prompt-card vae-more">
+        <summary>From discrete outcomes to continuous distributions</summary>
+        <div>
+          <p>For wet and dry days, the divergence is a sum over the two outcomes.</p>
+          <div class="eq"><math display="block"><msub><mi>D</mi><mi>KL</mi></msub><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">&Vert;</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>=</mo><mi>H</mi><mo stretchy="false">(</mo><mi>P</mi><mo>,</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>&minus;</mo><mi>H</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>&sum;</mo><mrow><mi>x</mi><mo>&isin;</mo><mi>𝒳</mi></mrow></munder><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>log</mi><mfrac><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac></math></div>
+          <p>The VAE uses continuous latent coordinates. For continuous distributions, the sum becomes an integral and <i>p</i> and <i>q</i> denote probability densities.</p>
+          <div class="eq"><math display="block"><msub><mi>D</mi><mi>KL</mi></msub><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">&Vert;</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>=</mo><mo>&int;</mo><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>log</mi><mfrac><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac><mi>d</mi><mi>x</mi></math></div>
+          <p>KL divergence is non-negative and equals zero exactly when the distributions agree almost everywhere. It is generally asymmetric, so it does not define a distance metric. In general,</p>
+          <div class="eq"><math display="block"><msub><mi>D</mi><mi>KL</mi></msub><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">&Vert;</mo><mi>Q</mi><mo stretchy="false">)</mo><mo>&ne;</mo><msub><mi>D</mi><mi>KL</mi></msub><mo stretchy="false">(</mo><mi>Q</mi><mo stretchy="false">&Vert;</mo><mi>P</mi><mo stretchy="false">)</mo></math></div>
+          <p>The two directions sometimes give equal values. There is no universal threshold for an acceptable divergence.</p>
+        </div>
+      </details>
+      <p>In the climate VAE, the encoder learnt a Gaussian distribution for each site. The prior was a standard normal distribution. The example below shows how changing the centre or spread of one latent coordinate affects the KL penalty.</p>
 <figure class="kl-demo" id="kl-demo">
-<h3 id="gaussian">Move and widen the approximation</h3>
-<p>Keep P fixed with mean zero and standard deviation one. Adjust the mean and standard deviation of Q, or animate its mean.</p>
-<div class="kl-legend"><span>━ P: fixed distribution</span><span>┄ Q: adjustable approximation</span></div>
+<h3 id="gaussian">How the mean and spread affect the penalty</h3>
+<p>Here <i>P</i> is the fixed prior, with mean zero and standard deviation one. Let <i>Q</i> represent the distribution learnt for one site. The VAE puts the distribution for the site first and the prior second. The relevant score is <strong>D<sub>KL</sub>(Q‖P)</strong>.</p>
+<p>Select <strong>Match P</strong> to bring both scores to zero. Then reduce the standard deviation of <i>Q</i>. The means still match, yet the penalty rises.</p>
+<div class="kl-legend"><span>━ P · shared prior</span><span>┄ Q · distribution for one site</span></div>
 <svg viewBox="0 0 600 290" role="img" aria-label="Normal probability densities P and Q. P is fixed; the controls change Q.">
 <path d="M55 30V250H555" fill="none" stroke="#888"/>
 <text x="55" y="20">Probability density</text><text x="305" y="283" text-anchor="middle">x</text>
@@ -46,24 +112,26 @@
 </svg>
 <div class="kl-controls"><label for="kl-mean">Mean of Q: <output id="kl-mean-value">1.20</output><input id="kl-mean" type="range" min="-3" max="3" step="0.01" value="1.2"></label><label for="kl-sd">Standard deviation of Q: <output id="kl-sd-value">0.80</output><input id="kl-sd" type="range" min="0.3" max="2" step="0.01" value="0.8"></label></div>
 <div class="kl-actions"><button id="kl-play" type="button">Animate mean</button><button id="kl-match" type="button">Match P</button></div>
-<div class="kl-scores"><div>D<sub>KL</sub>(P‖Q)<strong id="kl-forward"></strong></div><div>D<sub>KL</sub>(Q‖P)<strong id="kl-reverse"></strong></div></div>
+<div class="kl-scores"><div>D<sub>KL</sub>(P‖Q)<strong id="kl-forward"></strong></div><div>D<sub>KL</sub>(Q‖P)<strong id="kl-reverse"></strong><small>Direction used by the VAE</small></div></div>
 <p id="kl-reading"></p>
-<figcaption>Illustrative Gaussian distributions. Divergences are calculated analytically over the full real line; they are not the area between the plotted curves.</figcaption>
+<figcaption>Both scores use the full Gaussian distributions, including the tails beyond the plot. The scores use natural logarithms and are expressed in nats.</figcaption>
 </figure>
-<p>In a variational autoencoder, a KL term compares the approximate posterior for an observation with the chosen prior. Minimising this term encourages the latent distribution towards the prior, while the reconstruction term encourages retention of information about the input.</p>
-</section>
-      <section id="history"><h2>Historical note</h2>
-<p>A widely repeated anecdote describes how Claude Shannon settled on the term <em>entropy</em> for his measure of uncertainty. In the account recounted by Tribus and McIrvine, Shannon attributed the suggestion to John von Neumann:</p>
-<blockquote><p>“My greatest concern was what to call it. I thought of calling it ‘information’, but the word was overly used, so I decided to call it ‘uncertainty’. When I discussed it with John von Neumann, he had a better idea. Von Neumann told me, ‘You should call it entropy, for two reasons. In the first place your uncertainty function has been used in statistical mechanics under that name, so it already has a name. In the second place, and more important, no one really knows what entropy really is, so in a debate you will always have the advantage.’”</p></blockquote>
-<p>— Attributed to Claude Shannon, as recounted by Tribus and McIrvine in <em>Energy and Information</em> (1971).</p>
-<p>Shannon subsequently stated in an oral-history interview that he was quite sure the exchange had not occurred. The account should therefore be treated as an anecdote rather than a verified transcript.</p><div class="grid grid-2"><figure class="figure-panel"><img src="images/vae/Shannon.jpg" alt="Portrait of Claude Shannon"><figcaption>Claude Shannon (1916–2001). Photograph credited to Tekniska Museet under Creative Commons Attribution 2.0, via Wikimedia Commons.</figcaption></figure><figure class="figure-panel"><img src="images/vae/John_von_Neumann.jpg" alt="Portrait of John von Neumann"><figcaption>John von Neumann (1903–1957). Photograph reproduced under Creative Commons Attribution-ShareAlike 3.0, via Wikimedia Commons.</figcaption></figure></div></section>
-      <section id="distribution"><h2>The reparameterisation trick</h2><p>A deterministic autoencoder maps an observation to one embedding. A variational autoencoder maps the observation to the parameters of a probability distribution. A latent sample is drawn through the reparameterisation step and supplied to the decoder.</p><div class="eq"><math display="block"><mi mathvariant="bold">z</mi><mo>=</mo><msub><mi mathvariant="bold">&mu;</mi><mi>&phi;</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi mathvariant="bold">&sigma;</mi><mi>&phi;</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>&odot;</mo><mi mathvariant="bold">&epsilon;</mi><mo>,</mo><mspace width="1em"/><mi mathvariant="bold">&epsilon;</mi><mo>&sim;</mo><mi mathvariant="normal">N</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi mathvariant="bold">I</mi><mo stretchy="false">)</mo></math></div>
+      <p>A narrow distribution explains why repeated samples for a site in the thesis were so similar. Even if the mean matched the prior mean, such a small spread would still incur a KL penalty.</p>
+    </section>
+
+    <section id="distribution">
+      <h2>Sampling an embedding</h2>
+      <p>The decoder needs a single point from the distribution for each site to reconstruct the climate record. How does the encoder learn from the reconstruction error when that point is drawn at random?</p>
+      <p>The <strong>reparameterisation trick</strong> separates the random draw from the quantities the encoder learns. For each coordinate, the encoder predicts a mean and a standard deviation. It multiplies a standard normal draw by the standard deviation and adds the mean.</p>
+      <div class="eq"><math display="block"><mi mathvariant="bold">z</mi><mo>=</mo><msub><mi mathvariant="bold">&mu;</mi><mi>&phi;</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi mathvariant="bold">&sigma;</mi><mi>&phi;</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>&odot;</mo><mi mathvariant="bold">&epsilon;</mi><mo>,</mo><mspace width="1em"/><mi mathvariant="bold">&epsilon;</mi><mo>&sim;</mo><mi mathvariant="normal">N</mi><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi mathvariant="bold">I</mi><mo stretchy="false">)</mo></math></div>
+      <p>For input <b>x</b>, the encoder with parameters φ produces the means <b>μ</b> and standard deviations <b>σ</b>. The symbol ⊙ pairs each standard deviation with one independent random draw in <b>ε</b>. For fixed draws, the sample <b>z</b> varies smoothly with the means and standard deviations. Backpropagation can therefore use the reconstruction error to update the encoder.</p>
 <figure id="reparameterisation">
 <div class="canvas-wrap"><canvas class="op tall" data-block="vae" data-period="18" role="img" aria-label="Three observations pass through an encoder to different means and standard deviations in one latent dimension, with one illustrative sample for each observation"></canvas></div>
-<figcaption>Each observation produces its own mean and standard deviation, followed by one illustrative sample. The animation then moves to the next observation. The grey dot marks the mean and the shaded band spans one standard deviation on either side. Samples can fall outside the band. Values are illustrative, not outputs from a trained model.</figcaption>
+<figcaption>The grey dot marks the mean for each illustrative input. The shaded band extends one standard deviation on either side. The sampled point sometimes falls outside the band.</figcaption>
 </figure>
-<h3>Watch a variational autoencoder learn</h3>
-<p>Follow a synthetic time series through the encoder, Gaussian parameters, sampling step and decoder. Play the recorded training to see the latent means and spreads change alongside the reconstructed signal. The diagram shows the forward pass. Playback smoothly interpolates between recorded training checkpoints.</p>
+<h3 id="training">How training changes the reconstruction</h3>
+<p>During training, the encoder adjusts the mean and spread for each input. To see how those adjustments affect reconstruction, follow a separate VAE trained on 384 synthetic sine waves. This example uses two latent coordinates so each wave fits on a scatter plot.</p>
+<p>Select a wave and press <strong>Play training</strong>. Follow the black cross in the latent plot and compare the decoded wave with the original. The signal plot follows the selected wave. The three scores summarise all 48 waves on display.</p>
 <figure class="vae-training" id="vae-latent">
 <div class="vt-toolbar"><button id="vt-play" type="button">Play training</button><button id="vt-reset" type="button">Restart</button><label>Observation<select id="vt-observation" aria-label="Select toy observation"></select></label></div>
 <label class="vt-progress" for="vt-step">Recorded optimiser step <output id="vt-step-value">0 / 1600</output><input id="vt-step" type="range" min="0" max="80" step="0.001" value="0"></label>
@@ -76,30 +144,52 @@
 <div class="vt-node" data-stage="5"><strong>Output x̂</strong><small>24 time points</small></div>
 </div>
 <div class="vt-feedback" id="vt-stage">Press play to follow training.</div>
-<div class="vt-panels"><div><h4>Learned latent space</h4><canvas id="vt-space" width="600" height="420" role="img" aria-label="Latent means of 48 synthetic observations, selected Gaussian contour and sampled latent vector"></canvas><label>Latent plot zoom<input id="vt-zoom" type="range" min="0.75" max="3" step="0.05" value="1.8"></label><p class="vt-key">Coloured dots: means · black cross: selected sample · dashed grey: prior contour</p></div><div><h4>Selected input and decoded sample</h4><canvas id="vt-signal" width="600" height="300" role="img" aria-label="Observed toy time series and decoder reconstruction at the selected checkpoint"></canvas><p class="vt-key">Solid maroon: input · dashed teal: reconstruction</p></div></div>
+<div class="vt-panels"><div><h4>Learnt latent space</h4><canvas id="vt-space" width="600" height="420" role="img" aria-label="Latent means of 48 synthetic observations, selected Gaussian contour and sampled latent vector"></canvas><label>Latent plot zoom<input id="vt-zoom" type="range" min="0.75" max="3" step="0.05" value="1.8"></label><p class="vt-key">Coloured dots: means · black cross: selected sample · dashed grey: prior contour</p></div><div><h4>Selected input and decoded sample</h4><canvas id="vt-signal" width="600" height="300" role="img" aria-label="Observed toy time series and decoder reconstruction at the selected checkpoint"></canvas><p class="vt-key">Solid maroon: input · dashed teal: reconstruction</p></div></div>
 <div class="vt-metrics"><div>Reconstruction error<strong id="vt-rec"></strong></div><div>KL divergence<strong id="vt-kl"></strong></div><div>Weighted objective<strong id="vt-total"></strong></div></div>
 <canvas id="vt-loss" width="900" height="200" role="img" aria-label="Recorded reconstruction and weighted KL curves up to the selected checkpoint"></canvas>
-<figcaption>Recorded toy experiment, not thesis results. A two-dimensional VAE was trained on 384 synthetic sine waves with varying amplitude, phase and offset. The plot follows 48 training observations, coloured by phase; colours were not training labels. Contours have Mahalanobis radius one and are not hard boundaries. Fixed noise draws make checkpoint comparisons reproducible.</figcaption>
+<figcaption>The dots represent the means of 48 training waves. Colour indicates phase and was used only for display. The same random draws were used at each checkpoint so that changes in the reconstruction reflect changes in the model.</figcaption>
 </figure>
-<p>The objective is summed squared reconstruction error plus 0.05 times the KL divergence to a standard-normal prior, averaged over observations. 
-  The reconstruction term encourages the model to retain differences between the input signals, while the KL term penalises deviations from the prior. These competing effects create a push and pull during training. In this example, the latent means initially spread apart and later shift back towards the centre with smaller adjustments. Both terms act throughout training, so the movement reflects their combined influence rather than separate outward and inward stages. Training need not make every posterior equal to the prior or decrease both terms at every step.</p>
+<p>Early in the recording, the means spread out and reconstruction error falls even as KL divergence rises. The overall loss falls because the improvement in reconstruction outweighs the increase in the weighted penalty.</p>
+<details class="prompt-card vae-more">
+  <summary>How the demonstration and the thesis weighted the penalty</summary>
+  <div>
+    <p>The demonstration added 0.05 times the KL divergence to the sum of squared errors across the 24 time points. The loss curve shows the weighted contribution. The numerical KL score shows the divergence before weighting.</p>
+    <p>The climate VAE used a KL weight of one and a Gaussian reconstruction term, as described in Section 5.3.2.2. The scores above belong to the synthetic example.</p>
+    <p>The waves varied in amplitude, phase and offset. The contours show a Mahalanobis radius of one around the selected mean and the prior mean. Samples can fall outside either contour.</p>
+  </div>
+</details>
 </section>
-      <section id="generation"><h2>Data generation and visualisation examples</h2>
-<p>The MNIST dataset contains greyscale images of handwritten digits from zero to nine. Each image contains 28 × 28 pixels, so an image can be represented by 784 pixel values. The examples below use these images to illustrate how a variational autoencoder represents observations in a small latent space and decodes latent vectors into images.</p>
+
+    <section id="generation">
+      <h2>What the VAE learnt from handwritten digits</h2>
+      <p>The wave example shows how well the decoder reconstructs one input. To see how the encoder arranges many inputs, consider handwritten digits. The digit labels let us check whether images of the same digit lie close together.</p>
+      <p>The MNIST dataset contains greyscale images of digits from zero to nine. Each image has 28 × 28 pixels, giving the encoder 784 values to represent in just two or three coordinates.</p>
 <figure class="figure-panel"><img src="images/vae/MNISTExamples.png" alt="Examples of handwritten digits from the MNIST dataset"><figcaption>Example observations from the MNIST dataset.</figcaption></figure>
-<h3>Visualising the learned representation</h3>
-<!-- Verify against the original MNIST plotting code that these points are posterior means rather than sampled latent vectors. -->
-<p>A VAE with two or three latent dimensions can also be used to visualise the learned representation space. Each MNIST image was passed through the encoder, and the resulting mean vector was plotted as a point. Digit classes occupied overlapping but distinguishable parts of these spaces. The plots therefore showed the distribution of the posterior means, rather than sampled latent vectors or the full Gaussian distribution associated with each image.</p>
+<h3>Where similar digits appear</h3>
+<p>Each point represents one image. Images of the same digit often occupy the same part of the plot, although the groups overlap. What would the decoder draw for a point halfway between two groups?</p>
 <div class="grid grid-2">
 <figure class="figure-panel" id="two-d"><img src="images/vae/VAE2DMNIST.png" alt="Two-dimensional variational-autoencoder representation of MNIST digits"><figcaption>Two-dimensional latent representation of MNIST digits.</figcaption></figure>
 <figure class="figure-panel" id="three-d"><img src="images/vae/VAE3DMNIST.png" alt="Three-dimensional variational-autoencoder representation of MNIST digits"><figcaption>Three-dimensional latent representation of MNIST digits.</figcaption></figure>
 </div>
-<h3 id="interpolation">Generating images between latent points</h3>
-<p>After training, the decoder converts a latent vector into an image. One way to generate images is to interpolate between two chosen latent points and decode the intermediate vectors, revealing how the generated image changes along that path.</p>
-<p>The illustration below uses linear interpolation between consecutive digit-class centres in the three-dimensional latent space. Equally spaced points are placed along the straight line between each pair of centres, and each point is passed through the decoder. The resulting images illustrate the transition between the endpoints. The interpolation takes place in the latent space; the images are produced by the decoder.</p>
+<h3 id="interpolation">Decoding the points between digits</h3>
+<p>To see how one digit changes into another, the example joins the centres of consecutive digit classes with straight lines in the three-dimensional latent space. The decoder converts equally spaced points along each line into images. Compare successive images to see where the shape changes most.</p>
 <figure class="figure-panel"><img src="images/vae/DigitsGeneratedFrom3DVAE.png" alt="Digit images decoded along interpolations between latent class centres"><figcaption>Images generated by decoding interpolated points between digit-class centres.</figcaption></figure>
+<p>Equal steps in the latent space need not produce equal changes in the images. For example, several images in the first row resemble a three on the way from zero to one. The climate study asked a related question about the selected deterministic autoencoder. <a href="ml-neural-networks.html#geometry-distance-question">Did nearby embeddings also represent similar reconstructed climate records?</a></p>
 </section>
-      <section><h2>Sources</h2><ul class="source-list"><li>Cover and Thomas, <i>Elements of Information Theory</i>, 1999.</li><li>Tribus and McIrvine, <i>Energy and Information</i>, 1971.</li><li>Kingma and Welling, <i>Auto-Encoding Variational Bayes</i>, 2014.</li></ul></section>
+
+<section id="history">
+  <h2>Historical note</h2>
+  <details class="prompt-card vae-more">
+    <summary>How did uncertainty come to be called entropy?</summary>
+    <div>
+      <p>Entropy first appeared here as a measure of uncertainty about wet and dry days. Tribus and McIrvine recounted an anecdote about how Claude Shannon chose that term. Shannon later said in an oral-history interview that he was quite sure the exchange had never taken place.</p>
+<blockquote><p>“My greatest concern was what to call it. I thought of calling it ‘information’, but the word was overly used, so I decided to call it ‘uncertainty’. When I discussed it with John von Neumann, he had a better idea. Von Neumann told me, ‘You should call it entropy, for two reasons. In the first place your uncertainty function has been used in statistical mechanics under that name, so it already has a name. In the second place, and more important, no one really knows what entropy really is, so in a debate you will always have the advantage.’”</p></blockquote>
+<p>Attributed to Claude Shannon, as recounted by Tribus and McIrvine in <em>Energy and Information</em> (1971).</p>
+<div class="grid grid-2"><figure class="figure-panel"><img src="images/vae/Shannon.jpg" alt="Portrait of Claude Shannon"><figcaption>Claude Shannon (1916–2001). Photograph credited to Tekniska Museet under Creative Commons Attribution 2.0, via Wikimedia Commons.</figcaption></figure><figure class="figure-panel"><img src="images/vae/John_von_Neumann.jpg" alt="Portrait of John von Neumann"><figcaption>John von Neumann (1903–1957). Photograph reproduced under Creative Commons Attribution-ShareAlike 3.0, via Wikimedia Commons.</figcaption></figure></div>
+    </div>
+  </details>
+</section>
+<section id="sources"><h2>Sources</h2><ul class="source-list"><li>Cover and Thomas, <i>Elements of Information Theory</i>, 1999.</li><li>Tribus and McIrvine, <i>Energy and Information</i>, 1971.</li><li>Kingma and Welling, <i>Auto-Encoding Variational Bayes</i>, 2014.</li></ul></section>
     </div>
   </div>
 </main>

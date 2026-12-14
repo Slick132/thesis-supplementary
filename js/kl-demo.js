@@ -14,7 +14,13 @@
     const reverse=-Math.log(s)+(s*s+m*m)/2-.5;
     document.getElementById('kl-forward').textContent=Math.max(0,forward).toFixed(3)+' nats';
     document.getElementById('kl-reverse').textContent=Math.max(0,reverse).toFixed(3)+' nats';
-    document.getElementById('kl-reading').textContent=forward<1e-9?'The distributions coincide: both divergences are zero.':Math.abs(s-1)<1e-9?'The means differ, but the variances match. In this Gaussian example the two directions happen to give the same value.':s<1?'Q is narrower than P. It assigns little density to parts of the range where P still places probability, increasing the penalty in DKL(P‖Q).':'Q is wider than P. Reversing the comparison changes which distribution weights the mismatch, so the two divergences differ.';
+    document.getElementById('kl-reading').textContent=forward<1e-9
+      ? 'The distributions match. The KL penalty is zero.'
+      : Math.abs(s-1)<1e-9
+        ? 'Only the means differ. For these two Gaussians with equal spread, both directions give the same score.'
+        : s<1
+          ? 'The distribution for this site is narrower than the prior. Samples concentrate near the site mean, so the VAE incurs a penalty even if the means match.'
+          : 'The distribution for this site is wider than the prior. It gives more weight to values far from the centre of the prior, increasing the VAE penalty.';
   }
   function stop(){playing=false;button.textContent='Animate mean';}
   [mean,sd].forEach(input=>input.addEventListener('input',()=>{stop();draw();}));
