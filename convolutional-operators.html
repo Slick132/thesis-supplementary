@@ -220,13 +220,9 @@
       <div class="application">
         <h3>Stage 3 · Section 6.4.3 · Tables 6.8 and 6.9</h3>
         <p>The <a href="architectures.html#arch-hybrid-sequential">sequential hybrid</a> covered up to 379 days per output. A fourth dilated layer extended that span to <strong>763 days</strong> in the <a href="architectures.html#final-model">final model</a>. One output could therefore capture a shift in the start of the rainy season from one year to the next. The bridge combined information across all 19 years.</p>
-        <details>
-          <summary>How did the model reach 763 days?</summary>
-          <p>After three strided layers, adjacent outputs were eight days apart. Each filter had seven weights, so the fourth dilated layer added six gaps of eight positions each. That added 6 × 8 × 8 = 384 days to the previous span of 379 days, giving 763 days.</p>
-        </details>
       </div>
       <div class="demo">
-        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Growth of the receptive field animation"><canvas aria-label="Illustrative receptive field spans over four layers with three weights per filter. Standard convolution spans 3, 5, 7 and 9 positions. Stride two spans 3, 7, 15 and 31. Dilation rates 2, 4, 8 and 16 give spans of 5, 13, 29 and 61." class="op tall" data-block="rf" data-display-min-width="640" data-display-scale="1.5" data-period="12" role="img"></canvas></div>
+        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Growth of the receptive field animation"><canvas aria-labelledby="receptive-field-title" class="op tall" data-block="rf" data-display-min-width="640" data-display-scale="1.5" data-period="12" role="img"></canvas></div>
         <div class="controls" hidden>
           <button type="button" class="toggle">Pause</button>
           <input type="range" min="0" max="1000" value="0" aria-label="Growth of the receptive field animation 1 position">
@@ -361,13 +357,13 @@
       <h2 id="interpolation-title">Linear interpolation</h2>
       <p>Linear interpolation estimates values between neighbouring positions. Halfway between two values, it takes their average. Closer to either neighbour, it gives that neighbour more weight. Each channel is resized separately using this fixed rule.</p>
       <div class="application">
-        <h3>Decoder implementation · Section 6.4.5 · Figure 6.13</h3>
-        <p>The <a href="architectures.html#final-model">final model</a> used interpolation to expand each feature map from 109 to 867 positions for the dilated layers. The <a href="#transposed">transposed convolutions</a> then produced 6,936 positions. A second interpolation aligned the output with the 6,935 input days.</p>
+        <h3>Stages 1-3 · Final model in Section 6.4.5 and Figure 6.13</h3>
+        <p>Decoders used linear interpolation in all three stages of the architecture search. In Stage 1, the <a href="architectures.html#arch-stage1-single-head">single-head</a> and <a href="architectures.html#arch-stage1-multi-head">multi-head</a> decoders resized the output of six stride-two layers from 6,976 positions to match the 6,935 input days.</p>
+        <p>The <a href="architectures.html#arch-hybrid-sequential">Stage 2 sequential hybrid</a> and the <a href="architectures.html#final-model">final model</a> both used interpolation to expand each feature map from 109 to 867 positions before the dilated layers. The final model used interpolation again to resize the output of the <a href="#transposed">transposed convolutions</a> from 6,936 to 6,935 positions.</p>
         <details>
           <summary>Where else was interpolation used?</summary>
-          <p>In <a href="architectures.html#arch-dilated-d">Dilated D</a>, the decoder expanded 109 positions directly to 6,935. In the <a href="architectures.html#arch-hybrid-sequential">Stage 2 sequential hybrid</a>, the first expansion stopped at 867, as in the final model.</p>
+          <p>In <a href="architectures.html#arch-dilated-d">Dilated D</a>, the decoder expanded 109 positions directly to 6,935.</p>
           <p>In <a href="architectures.html#arch-parallel-concat">Parallel concat</a> and <a href="architectures.html#arch-parallel-sum">Parallel sum</a>, the strided branch expanded from 109 to 434 positions and the dilated branch from 109 to 6,935. The strided branch was aligned to 6,935 after decoding.</p>
-          <p>The six stride-two layers in the <a href="architectures.html#arch-stage1-single-head">single-head</a> and <a href="architectures.html#arch-stage1-multi-head">multi-head</a> decoders produced 6,976 positions. Interpolation aligned the output with the 6,935 input days.</p>
         </details>
       </div>
       <div class="demo">
