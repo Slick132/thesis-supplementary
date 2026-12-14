@@ -36,19 +36,25 @@
       
       
       
-      <section id="autoencoder"><h2>Autoencoders</h2><p>An autoencoder contains an encoder that maps an observation to a lower-dimensional embedding and a decoder that reconstructs the observation from the embedding. Training minimises reconstruction error, so the bottleneck must retain information required to reproduce the inputs.</p><div class="eq"><math display="block"><mi mathvariant="bold">z</mi><mo>=</mo><msub><mi>g</mi><mtext>enc</mtext></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>,</mo><mspace width="1em"/><mover><mi mathvariant="bold">x</mi><mo>^</mo></mover><mo>=</mo><msub><mi>g</mi><mtext>dec</mtext></msub><mo>(</mo><mi mathvariant="bold">z</mi><mo>)</mo></math></div><p>The <a href="convolutional-operators.html">neural-network operators page</a> illustrates the convolutional and pooling operations with animated examples.</p></section>
+      <section id="autoencoder">
+        <h2>Autoencoders</h2>
+        <p>In the thesis, the encoder compressed the daily climate records at each site into a lower-dimensional embedding, also called a latent code. The decoder used that code to reconstruct the records. The <a href="convolutional-operators.html">neural-network operators page</a> illustrates the convolution and pooling operations used in the encoder.</p>
+        <p>For an input <var>x</var>, the encoder produces a code <var>z</var> and the decoder produces a reconstruction <var>x&#770;</var>.</p>
+        <div class="eq"><math display="block"><mi mathvariant="bold">z</mi><mo>=</mo><msub><mi>g</mi><mtext>enc</mtext></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>,</mo><mspace width="1em"/><mover><mi mathvariant="bold">x</mi><mo>^</mo></mover><mo>=</mo><msub><mi>g</mi><mtext>dec</mtext></msub><mo>(</mo><mi mathvariant="bold">z</mi><mo>)</mo></math></div>
+        <p>Training minimised the reconstruction error for individual sites. Clustering then used the distances between their codes to group sites, so the meaning of those distances mattered.</p>
+      </section>
       <section id="geometry">
     <h2>Autoencoder geometry</h2>
     <aside class="thesis-application" id="application" aria-labelledby="application-title">
       <h3 id="application-title">Application in this thesis</h3>
-      <p>Research question IIc asked whether sites close together in the embedding had similar reconstructed climates. A straight line between two embeddings can trace a curved path after decoding, so the study compared Euclidean distances with <a href="#geometry-paths">decoded path lengths</a>.</p>
+      <p>Research question IIc asked whether nearby embeddings represented similar reconstructed climates. The study compared straight-line distances between neighbouring embeddings with <a href="#geometry-paths">path lengths after decoding</a>.</p>
       <p>Among neighbouring sites, shorter distances generally corresponded to shorter decoded paths. This supported the use of Euclidean distance as a proxy for local similarity.</p>
       <p class="thesis-ref">Sections 5.3.3.2.6 and 6.5.2.6 · Figure 6.31 · Table&nbsp;6.16</p>
     </aside>
     <section id="geometry-distance-question">
       <h3>Why latent distance needs checking</h3>
-      <p>In the illustration below, the dashed line joins two nearby embeddings. The red band marks an area where the decoder magnifies small differences. The two sites could therefore have very different reconstructed rainfall patterns, as an example.</p>
-      <p>Even so, <em>K</em>-means would group the two sites together if they shared the same nearest cluster centre. The algorithm uses straight-line distances to the centres in embedding space. It does not measure how far apart the reconstructions lie along the decoded surface.</p>
+      <p>Accurate reconstruction at individual sites does not guarantee that the decoder preserves distances between sites. In the illustration below, the dashed line joins two nearby embeddings. The red band marks an area where the decoder magnifies small differences. The two sites could therefore have very different reconstructed rainfall patterns, as an example.</p>
+      <p>Even so, <em>K</em>-means would group the two sites together if they shared the same nearest cluster centre. The algorithm measures straight-line distances to the centres in embedding space. The decoder plays no part in that assignment.</p>
       <figure class="figure-panel">
         <svg viewBox="0 0 520 358" role="img" aria-labelledby="decoder-combined-title decoder-combined-desc" font-family="'Inter','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
           <title id="decoder-combined-title">Local decoder magnification across the code plane</title>
@@ -74,17 +80,16 @@
   <text x="94.15" y="344" text-anchor="middle" font-size="12" fill="#2B1F24">near-isometric</text>
         </svg>
         <figcaption>
-          Illustrative codes on a shading of local decoder magnification from a constructed decoder.
+          The dashed line crosses a region of high magnification in this illustrative decoder.
         </figcaption>
       </figure>
+      <p>To understand the magnification in the red band, consider the geometric role of the autoencoder. If the code moves in equal steps along the dashed line, how much does the reconstructed climate change at each step?</p>
     </section>
 
     <section id="geometry-autoencoder-geometry">
       <h3>Geometric role of the autoencoder</h3>
-      <p>The decoder learns a reconstructed surface, denoted <var>M</var><sub>rec</sub>. The encoder maps an input to a code in <var>Z</var> and the decoder maps that code back
-        into the input space, so the reconstructed surface is a low-dimensional surface
-        inside input space. Reconstruction loss drives that surface towards the true data
-        manifold.</p>
+      <p>The encoder <var>f</var> maps a climate record with <var>d</var> values to a point in the embedding space <var>Z</var>. The decoder <var>g</var> maps that point back into the original input space. These are the same two functions labelled <var>g</var><sub>enc</sub> and <var>g</var><sub>dec</sub> above.</p>
+      <p>As the code varies, the decoded records trace out a surface, denoted <var>M</var><sub>rec</sub>. By reducing reconstruction error, training brings the surface closer to the observed records. The surface can therefore approximate the data manifold near those records.</p>
       <div class="eq">
         <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
           <mi>f</mi><mo>:</mo><msup><mi mathvariant="double-struck">R</mi><mi>d</mi></msup>
@@ -96,8 +101,8 @@
         </math>
       </div>
      
-      <p>Each latent code gives the coordinates of a point on the reconstructed surface. The decoder determines how far a step in those coordinates moves along the surface. The <a href="#geometry-pullback-metric">pullback metric</a> describes this local stretching.</p>
-      <p>Curvature raises a related question. The <a href="manifold-hypothesis.html">Swiss roll example</a> shows how two points on adjacent folds can be close in the surrounding space yet far apart along the surface. Even a flat surface can have unevenly spaced coordinates, so low curvature alone does not guarantee that embedding distances preserve similarity.</p>
+      <p>The grid below shows why equal steps need not produce equal changes. The decoder maps a regular grid on the left to a grid with uneven spacing on the right. In the red band of the earlier example, a small step along the dashed line produces a large change in the reconstructed record.</p>
+      <p>The <a href="manifold-hypothesis.html">Swiss roll example</a> illustrates a second effect. Points on adjacent folds can lie close together in the surrounding space yet far apart along the surface. Even a flat surface can have unevenly spaced coordinates, so curvature alone does not determine how much the decoder stretches a step.</p>
       <figure class="figure-panel">
         <img src="images/geometry/decoder-manifold.png"
              alt="Decoder mapping a low-dimensional code space to a curved reconstructed manifold in input space">
@@ -106,15 +111,12 @@
           space, redrawn from Arvanitidis, Hansen and Hauberg (2018).
         </figcaption>
       </figure>
+      <p>The stretch of a single step depends on where the step starts and in which direction it goes. The <a href="#geometry-pullback-metric">decoder Jacobian</a> provides a way to measure both effects.</p>
     </section>
 
     <section id="geometry-pullback-metric">
       <h3>Decoder Jacobian and pullback metric</h3>
-      <p>
-        The decoder Jacobian describes the local response of the reconstructed output to a small
-        change in each latent coordinate. For a decoder from a <var>p</var>-dimensional code space
-        to a <var>d</var>-dimensional input space, the Jacobian at code <var>z</var> is
-      </p>
+      <p>Start with a small change in one coordinate of the embedding. The decoder Jacobian describes how each reconstructed value responds to that change. For a decoder with <var>p</var> input coordinates and <var>d</var> output values, the Jacobian at code <var>z</var> is</p>
       <div class="eq">
         <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
           <msub><mi mathvariant="bold">J</mi><mi>z</mi></msub><mo>=</mo>
@@ -124,12 +126,7 @@
             <mrow><mi>d</mi><mo>&#x00D7;</mo><mi>p</mi></mrow></msup>
         </math>
       </div>
-      <p>
-        The Jacobian therefore quantifies the local stretching of the decoder. Each column gives the
-        input-space direction produced by a small displacement along one latent axis, and the length
-        of that column is the factor by which the decoder stretches a step along the axis. The
-        pullback metric combines these directions into a local measure of decoder distortion:
-      </p>
+      <p>Each column describes the response to a change along one latent axis. The length of the column gives the local stretching factor along that axis. A step along the dashed line can change several coordinates at once. The pullback metric combines the columns to measure the effect of a step in any direction.</p>
       <div class="eq">
         <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
           <msub><mi mathvariant="bold">M</mi><mi>z</mi></msub><mo>=</mo>
@@ -139,10 +136,7 @@
             <mrow><mi>p</mi><mo>&#x00D7;</mo><mi>p</mi></mrow></msup>
         </math>
       </div>
-      <p>
-        A move from a code <var>z</var><sub>i</sub> to a nearby code <var>z</var><sub>j</sub> gives a latent displacement <var>&#x394;</var><var>z</var>. For a small latent displacement, the quadratic form below approximates the corresponding
-        squared change in the decoded input:
-      </p>
+      <p>For a small step <var>&#x394;z</var> from code <var>z</var><sub>i</sub> to a nearby code <var>z</var><sub>j</sub>, the following expression approximates the squared distance between their reconstructions.</p>
       <div class="eq">
         <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
           <mi>&#x394;</mi><msup><mi mathvariant="bold">z</mi><mo>&#x22A4;</mo></msup>
@@ -150,22 +144,12 @@
           <mi>&#x394;</mi><mi mathvariant="bold">z</mi>
         </math>
       </div>
-      <p>
-        A large value means that the decoder turns a small latent step into a large reconstructed
-        change. A small value means that the same latent step produces little reconstructed change.
-        Variation in the metric across the code space therefore describes local stretching and
-        compression by the decoder.
-      </p>
-      <p>
-        Explicitly evaluating the decoder Jacobian at many points introduces additional computational cost, particularly when reconstructed outputs are high-dimensional. The distance analyses in this thesis avoided constructing the full Jacobian and pullback metric by calculating distances between consecutive decoded outputs. For the optimised paths, backpropagation provided gradients of the discrete path energy directly with respect to the intermediate embeddings.
-      </p>
+      <p>In the example, a small step in the direction of the dashed line produces a larger change inside the red band than in the blue regions. The amount of stretching can change along the dashed line. To measure the full path between the two sites, each step must therefore be measured where it occurs.</p>
     </section>
 
       <section id="geometry-paths">
       <h3>Decoded paths and the shortest route</h3>
-      <p>
-        The left panel shows equal steps along a straight line between two embeddings. The right panel shows how the decoder maps those steps to a curved path. Adding the distances between successive decoded points approximates the length of that path. A different route along the surface may be shorter. The length of the shortest route is the geodesic distance.
-      </p>
+      <p>The left panel divides the straight line between two embeddings into equal steps. In the right panel, the decoder maps those steps to unequal segments along a curve. Adding the distances between successive decoded points approximates the length of that curve.</p>
       <figure class="figure-panel">
         <svg viewBox="0 0 520 300" role="img" aria-labelledby="decoded-path-title decoded-path-desc" font-family="'Inter','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
           <title id="decoded-path-title">A straight latent path and the decoded curve it traces</title>
@@ -206,12 +190,11 @@
   <text x="391" y="276" text-anchor="middle" font-size="11.5" fill="#6B5D63">decoded straight path</text>
         </svg>
         <figcaption>
-          The straight latent path, and the curve it traces after decoding.
+          A straight path in embedding space and the curve traced by its reconstructions.
         </figcaption>
       </figure>
-      <p>
-        Let <var>&gamma;</var> be a continuous curve in the code space, parameterised by <var>t</var> on the interval from zero to one, with <var>&gamma;</var><sub>t</sub> the code at parameter <var>t</var> and <var>&#x3B3;&#x2D9;</var><sub>t</sub> the local displacement at that code. The metric <var>M</var><sub>&#x3B3;t</sub> converts that displacement into a decoded change, and the Riemannian length <var>L</var>[<var>&gamma;</var>] of the curve is the arc length of the decoded curve:
-      </p>
+      <p>For each pair of neighbouring sites, the thesis divided the straight line into ten equal steps and summed the ten decoded distances. Calculating distances directly between successive reconstructions avoided the cost of constructing the full Jacobian and <a href="#geometry-pullback-metric">pullback metric</a> at every step.</p>
+      <p>As the steps become finer, the sum approaches the arc length of the decoded curve. For a smooth path <var>&gamma;</var> in embedding space, let <var>&gamma;</var><sub>t</sub> denote the code at position <var>t</var> along the path, where <var>t</var> runs from zero to one. The derivative <var>&#x3B3;&#x2D9;</var><sub>t</sub> describes how the code changes with <var>t</var>. The pullback metric at each point gives the following expression for the decoded path length <var>L</var>[<var>&gamma;</var>].</p>
       <div class="eq">
         <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
           <mi>L</mi><mo stretchy="false">[</mo><mi>&#x3B3;</mi><mo stretchy="false">]</mo><mo>=</mo>
@@ -223,11 +206,13 @@
           </msqrt><mi mathvariant="normal">d</mi><mi>t</mi>
         </math>
       </div>
+      <p>In the <a href="#geometry-distance-question">opening example</a>, the straight line between the two sites crosses the red band. Could a detour around the band produce a shorter path after decoding? The length of the shortest path along the reconstructed surface is the geodesic distance.</p>
       </section>
 
     <section id="geometry-geodesics">
       <h3>Discrete geodesic procedure</h3>
-      <p>In a separate analysis of 1,200 pairs, each path started as a straight line in embedding space. The procedure below adjusts the interior points while keeping both endpoints fixed to approximate a geodesic <a href="#reference-3" aria-label="Reference 3">[3]</a>.</p>
+      <p>The thesis explored possible detours in a separate sample of 1,200 pairs of embeddings. Each path began as a straight line. The two endpoints stayed fixed while the intermediate points moved to reduce the path energy <a href="#reference-3" aria-label="Reference 3">[3]</a>.</p>
+      <p>Path length is the sum of the distances between consecutive reconstructions along the discretised path. Path energy is the sum of the <em>squared</em> distances. Squaring the distances penalises large steps more heavily and favours short paths with evenly spaced decoded points.</p>
       <div class="card procedure">
         <p>
           The inputs are the trained decoder <var>g</var>, the two endpoint codes <var>z</var><sub>A</sub> and <var>z</var><sub>B</sub>, the number of path points <var>T</var>, the step size <var>&#x3B1;</var>, the maximum number of iterations <var>N</var><sub>max</sub>, and the convergence tolerance <var>&#x3B5;</var>. The output is the optimised path from <var>z</var><sub>0</sub> to <var>z</var><sub>T&#x2212;1</sub>.
@@ -248,10 +233,7 @@
           <li>Return the optimised path from <var>z</var><sub>0</sub> to <var>z</var><sub>T&#x2212;1</sub>.</li>
         </ol>
       </div>
-      <p>
-        The procedure minimises the sum of squared distances between consecutive decoded points. This favours short paths with evenly spaced decoded points. The optimisation does not guarantee the globally shortest route.
-      </p>
-      <p>The discrete path energy is</p>
+      <p>In the update step, backpropagation through the decoder provided the gradient of the following energy with respect to the intermediate codes.</p>
       <div class="eq">
         <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
           <mi>E</mi><mo stretchy="false">[</mo><mi>&#x3B3;</mi><mo stretchy="false">]</mo><mo>=</mo>
@@ -264,10 +246,12 @@
           </msup>
         </math>
       </div>
+      <p>The procedure approximates a geodesic without guaranteeing the globally shortest route. In the thesis, the length of each optimised route was then compared with the straight-line distance between its endpoints, both measured in standardised embedding space.</p>
+      <p>The illustration below returns to the two sites in the opening example. A detour that looks longer in embedding space can be shorter after decoding.</p>
                                         <figure class="figure-panel">
         <svg viewBox="0 0 520 358" role="img" aria-labelledby="paths-combined-title paths-combined-desc" font-family="'Inter','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
-          <title id="paths-combined-title">Shortest decoded routes in the code plane</title>
-          <desc id="paths-combined-desc">The same illustrative codes on the same shading of local decoder magnification. The straight line between the two flagged codes crosses the stretched region. The shortest decoded route leaves the straight line and passes around the region instead. A second route from one flagged code to the nearest code in the same group stays clear of the stretched region and is shorter.</desc>
+          <title id="paths-combined-title">Straight and optimised routes in the code plane</title>
+          <desc id="paths-combined-desc">The dashed line from the white square to the white circle crosses the red band. The solid black route curves around the band. A shorter decoded route, shown in teal, connects the white square to another square in the same group.</desc>
   <defs>
     <clipPath id="paths-field-clip"><rect x="60" y="30" width="435" height="228" rx="4"/></clipPath>
   </defs>
@@ -284,15 +268,14 @@
   <circle cx="250" cy="152" r="5.5" fill="#FFFFFF" stroke="#2B1F24" stroke-width="2"/>
   <rect x="267" y="155" width="10" height="10" fill="#FFFFFF" stroke="#2B1F24" stroke-width="2"/>
   <rect x="287" y="135" width="10" height="10" fill="#FFFFFF" stroke="#2f6f7d" stroke-width="2"/>
-  <line x1="60" y1="296" x2="86" y2="296" stroke="#2B1F24" stroke-width="2.2" /><text x="94" y="300" font-size="11.5" fill="#2B1F24">shortest decoded route around the region</text><line x1="60" y1="314" x2="86" y2="314" stroke="#2f6f7d" stroke-width="2.2" /><text x="94" y="318" font-size="11.5" fill="#2B1F24">route to the nearest code in the same group</text><line x1="60" y1="332" x2="86" y2="332" stroke="#2B1F24" stroke-width="2.2" stroke-dasharray="5 4"/><text x="94" y="336" font-size="11.5" fill="#2B1F24">straight line in code space</text></g>
+  <line x1="60" y1="296" x2="86" y2="296" stroke="#2B1F24" stroke-width="2.2" /><text x="94" y="300" font-size="11.5" fill="#2B1F24">optimised route around the red band</text><line x1="60" y1="314" x2="86" y2="314" stroke="#2f6f7d" stroke-width="2.2" /><text x="94" y="318" font-size="11.5" fill="#2B1F24">route to the nearest code in the same group</text><line x1="60" y1="332" x2="86" y2="332" stroke="#2B1F24" stroke-width="2.2" stroke-dasharray="5 4"/><text x="94" y="336" font-size="11.5" fill="#2B1F24">straight line in code space</text></g>
         </svg>
         <figcaption>
-          Illustrative straight route and optimised routes in the code plane.
+          The dashed and solid black paths connect the same two sites in embedding space.
         </figcaption>
       </figure>
-      <p>
-        The figure shows the decoded distance. The two flagged codes are no longer classified as similar, because their decoded distance is larger than the decoded distance to the nearest code of the same group.
-      </p>
+      <p>Starting from the white square, the solid black route reaches the white circle by going around the red band. The teal route leads to another square in the same group. After decoding, the teal route is shorter even though the circle looks closer in the embedding.</p>
+      <p>Such a reversal was the concern behind <a href="#application">Research question IIc</a>. In the climate data, neighbouring sites with shorter embedding distances generally had shorter decoded paths. Euclidean distance therefore served as a practical guide to local similarity, even though individual pairs could differ.</p>
     </section>
 
     <section id="geometry-sources">
