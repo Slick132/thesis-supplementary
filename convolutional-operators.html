@@ -295,7 +295,7 @@
       <h2 id="flattening-title">Flattening and the fully connected bridge</h2>
       <p>Flattening places all the values from the feature maps into one list. The fully connected layers, called the bridge, then learn how to combine values from different channels and times into a short description of the site.</p>
       <div class="application">
-        <h3>Stage 1 and final model · Section 5.3.2.5 · Table 6.9</h3>
+        <h3>Stages 1-3 · Section 5.3.2.5 · Table 6.9</h3>
         <p>Flattening was used across all three stages of the architecture search. For example, the <a href="architectures.html#final-model">final model</a> flattened 256 feature maps with 109 positions each into 27,904 values. The fully connected bridge reduced these values to <strong>five coordinates</strong> through a hidden layer of 128 units.</p>
         <details>
           <summary>How did the two Stage 1 encoders differ?</summary>
@@ -385,8 +385,8 @@
       <h2 id="transposed-title">Transposed convolution</h2>
       <p>A transposed convolution uses a learnt filter to spread each input value across several output positions. Where contributions overlap, they add together. With stride two, successive contributions start two positions apart, allowing the decoder to build a longer sequence.</p>
       <div class="application">
-        <h3>Stage 2 and final model · Figure 3.13 · Section 6.4.5</h3>
-        <p>The <a href="architectures.html#final-model">final decoder</a> kept 867 positions through four dilated layers. Three stride-two layers then doubled the length to 1,734, 3,468 and 6,936. A final <a href="#interpolation">interpolation</a> aligned the six reconstructed climate series with the original 6,935 days.</p>
+        <h3>Stages 1-3 · Figure 3.13 · Section 6.4.5</h3>
+        <p>Decoders in all three stages of the architecture search used transposed convolutions. In the <a href="architectures.html#final-model">final model</a>, four dilated layers with stride one preserved all 867 positions. Three stride-two layers then doubled the sequence length to 1,734, 3,468 and 6,936 positions in turn. <a href="#interpolation">Linear interpolation</a> aligned the six reconstructed climate series with the original 6,935 days.</p>
         <details>
           <summary>How did the strided baseline expand the sequence?</summary>
           <p>The <a href="architectures.html#arch-strided-baseline">strided baseline</a> used six stride-two transposed convolutions to expand the sequence from 109 positions.</p>
