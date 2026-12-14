@@ -13,7 +13,7 @@
 <meta name="CCBot" content="nofollow">
 <link rel="stylesheet" href="css/styles.css">
 <script defer src="js/site-nav.js"></script>
-<link rel="stylesheet" href="css/convolutional-operators.css?v=guide">
+<link rel="stylesheet" href="css/convolutional-operators.css?v=operators2">
 <link rel="stylesheet" href="css/thesis-guide.css">
 </head>
 <body data-page="convolutional-operators">
@@ -24,8 +24,8 @@
     <h1>Neural-network operators</h1>
     <aside class="thesis-application" id="application" aria-labelledby="application-title">
       <h2 id="application-title">Application in this thesis</h2>
-      <p>In the <a href="architectures.html#final-model">selected autoencoder</a>, three strided layers shortened each series from 6,935 to 867 time steps. Four dilated layers then extended the receptive field to 763 days. Pooling and the encoder bridge reduced the output to five coordinates per site.</p>
-      <p class="thesis-ref">Figure 6.13 · <a href="#operators">Follow the operations</a> · <a href="architectures.html#stage2">Compare the alternative designs</a></p>
+      <p>Each site had six daily climate series covering 6,935 days. The <a href="architectures.html#final-model">final model</a> compressed the entire record into five coordinates for clustering. The decoder used those coordinates to reconstruct all six daily series.</p>
+      <p class="thesis-ref">Research question I · Figure 6.13 · <a href="#operators">Explore the operators</a> · <a href="architectures.html#stage2">Compare architectures</a></p>
     </aside>
   </header>
   <nav id="operators" class="operator-index" aria-label="Operators by part of the autoencoder">
@@ -66,19 +66,17 @@
       </div>
     </div>
   </nav>
-  <p class="index-note"><strong>Research question I</strong> · Select an operator, then follow the model links to see where it was used.</p>
   <div class="examples">
     <article id="multichannel" aria-labelledby="multichannel-title">
       <div class="byline"><span>Encoder &nbsp; / &nbsp; 01 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="multichannel-title">Multichannel convolution</h2>
-      <p>A filter reads a short window across several input channels. It combines the values in that window to produce one value in a feature map. Sliding the filter along the sequence builds the rest of the map.</p>
+      <p>Each climate variable forms one input channel. A filter, also called a kernel, slides along all the channels together. At each step, it combines the values in its window into one number using learnt weights. The resulting sequence is a feature map.</p>
       <div class="application">
         <h3>Stage 1 · Section 5.3.2.5 · Table 6.6</h3>
-        <p>The <a href="architectures.html#arch-stage1-single-head">single-head encoder</a> combined all six climate variables from the first layer. The <a href="architectures.html#arch-stage1-multi-head">multi-head encoder</a> processed each variable separately and joined the six outputs just before the embedding.</p>
+        <p>In the <a href="architectures.html#arch-stage1-single-head">single-head encoder</a>, each first-layer filter combined seven days of data across all six channels. A single filter could therefore respond to hot, dry spells. The <a href="architectures.html#arch-stage1-multi-head">multi-head encoder</a> processed each variable separately and combined the results just before the embedding.</p>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; Two input channels and three filters produce three feature maps. The highlighted window moves one position at a time.</p>
       <div class="demo">
-        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Multichannel convolution animation"><canvas aria-label="Animation of a convolution kernel sliding over two variables across twelve positions and producing three feature maps" class="op tall" data-block="conv" data-display-min-width="640" data-display-scale="1.5" data-period="9" role="img"></canvas></div>
+        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Multichannel convolution animation"><canvas aria-label="Three filters each combine two channels to produce one feature map per filter." class="op tall" data-block="conv" data-display-min-width="640" data-display-scale="1.5" data-period="9" role="img"></canvas></div>
         <div class="controls" hidden>
           <button type="button" class="toggle">Pause</button>
           <input type="range" min="0" max="1000" value="0" aria-label="Multichannel convolution animation 1 position">
@@ -87,7 +85,7 @@
       </div>
       <details class="formula">
         <summary>How the calculation works</summary>
-        <p>Each filter has a separate set of weights for each input channel. The three filters in this example have two channels and a width of three. The tilde marks the zero-padded input. The animation shows the outputs after activation.</p>
+        <p>The example uses two channels and three filters. Each filter has three weights per channel and produces one feature map. The tilde marks the padded input. The formula gives the weighted sum before activation.</p>
         <div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
   <msub><mi>a</mi><mrow><mi>q</mi><mo>,</mo><mi>t</mi></mrow></msub>
   <mo>=</mo>
@@ -109,14 +107,17 @@
     <article id="stride-padding" aria-labelledby="stride-padding-title">
       <div class="byline"><span>Encoder &nbsp; / &nbsp; 02 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="stride-padding-title">Strided convolution</h2>
-      <p>Stride sets the distance between successive positions of the filter. A stride of two moves the filter two positions at a time, leaving roughly half as many positions for the next layer.</p>
+      <p>A strided convolution slides a filter over the input and produces a shorter sequence. With stride two, a seven-day filter moves forward two days at a time. Successive windows overlap by five days, so the layer still uses the days in between.</p>
       <div class="application">
-        <h3>Stages 1 and 2 · Figure 3.13 · Tables 6.6 and 6.7</h3>
-        <p>The <a href="architectures.html#arch-stage1-single-head">single-head</a> and <a href="architectures.html#arch-stage1-multi-head">multi-head</a> encoders used six stride-two layers, as did the <a href="architectures.html#arch-strided-baseline">strided baseline</a> and the <a href="architectures.html#arch-vae-final-strided-6">selected variational model</a>. The <a href="architectures.html#arch-hybrid-sequential">sequential hybrid</a> used three to reduce 6,935 days to 867 positions before applying dilated convolutions.</p>
+        <h3>Stages 1 to 3 · Figure 3.13 · Tables 6.6 to 6.9</h3>
+        <p>The <a href="architectures.html#final-model">final model</a> used three stride-two layers. The sequence shrank from 6,935 daily positions to 3,468, then 1,734 and finally 867. Later layers had fewer positions to process, spaced eight days apart.</p>
+        <details>
+          <summary>Which models used six strided layers?</summary>
+          <p>The <a href="architectures.html#arch-hybrid-sequential">sequential hybrid</a> also used three layers. The <a href="architectures.html#arch-stage1-single-head">single-head encoder</a>, <a href="architectures.html#arch-stage1-multi-head">multi-head encoder</a>, <a href="architectures.html#arch-strided-baseline">strided baseline</a> and <a href="architectures.html#arch-vae-final-strided-6">selected variational model</a> used six, leaving 109 positions.</p>
+        </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; A width-seven filter fits in six positions across 17 inputs without padding. The trained models used padding at the ends.</p>
       <div class="demo">
-        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Strided convolution animation"><canvas aria-label="Animation of an unpadded width-seven convolution moving across 17 inputs with stride two" class="op" data-block="strided" data-display-min-width="640" data-display-scale="1.5" data-period="7" role="img"></canvas></div>
+        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Strided convolution animation"><canvas aria-label="A filter seven positions wide moves two places at a time, producing six outputs from 17 unpadded inputs." class="op" data-block="strided" data-display-min-width="640" data-display-scale="1.5" data-period="7" role="img"></canvas></div>
         <div class="controls" hidden>
           <button type="button" class="toggle">Pause</button>
           <input type="range" min="0" max="1000" value="0" aria-label="Strided convolution animation 1 position">
@@ -125,7 +126,7 @@
       </div>
       <details class="formula">
         <summary>How the calculation works</summary>
-        <p>For an unpadded sequence of length <i>L</i><sub>in</sub>, the filter width k is seven and the stride s is two. Only windows that fit entirely inside the sequence count.</p>
+        <p>The small example omits padding. A filter of width <var>k</var> = 7 moves by <var>s</var> = 2 positions across 17 inputs. Six complete windows fit. The trained encoders also padded the ends of the sequence.</p>
         <div class="eq"><math display="block"><msub><mi>L</mi><mtext>out</mtext></msub><mo>=</mo><mo>⌊</mo><mfrac><mrow><msub><mi>L</mi><mtext>in</mtext></msub><mo>−</mo><mi>k</mi></mrow><mi>s</mi></mfrac><mo>⌋</mo><mo>+</mo><mn>1</mn><mo>=</mo><mn>6</mn></math></div>
       </details>
       <nav class="turn" aria-label="Continue from Strided convolution"><a href="#multichannel">← Multichannel convolution</a><a href="#dilation">Dilated convolution →</a></nav>
@@ -133,14 +134,17 @@
     <article id="dilation" aria-labelledby="dilation-title">
       <div class="byline"><span>Encoder &nbsp; / &nbsp; 03 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="dilation-title">Dilated convolution</h2>
-      <p>Dilation sets the spacing between the values read by a filter. At dilation two, the filter reads every second position. The same seven weights then span 13 positions instead of seven.</p>
+      <p>Dilation spreads the weights of a filter further apart. At dilation two, seven weights read every second position and span 13 positions. The filter can relate events further apart in time without learning extra weights.</p>
       <div class="application">
         <h3>Stages 2 and 3 · Figure 3.13 · Tables 6.7 and 6.9</h3>
-        <p><a href="architectures.html#arch-dilated-a">Dilated A</a>, <a href="architectures.html#arch-dilated-b">Dilated B</a>, <a href="architectures.html#arch-dilated-c">Dilated C</a> and <a href="architectures.html#arch-dilated-d">Dilated D</a> each began with six dilated layers. Only Dilated C followed them with six strided layers. The <a href="architectures.html#final-model">final model</a> applied four after downsampling, with dilation rates of 1, 2, 4 and 8.</p>
+        <p>The dilated layers used stride one and <a href="#same-padding">same padding</a> to preserve time resolution. In the <a href="architectures.html#final-model">final model</a>, dilation increased from 1 to 2, 4 and 8 while all four layers kept 867 time steps. The example below omits padding, so fewer windows fit as dilation increases.</p>
+        <details>
+          <summary>Which models kept the daily resolution?</summary>
+          <p><a href="architectures.html#arch-dilated-a">Dilated A</a>, <a href="architectures.html#arch-dilated-b">Dilated B</a>, <a href="architectures.html#arch-dilated-c">Dilated C</a> and <a href="architectures.html#arch-dilated-d">Dilated D</a> each began with six dilated layers at the original daily resolution. Only Dilated C followed them with six strided layers.</p>
+        </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; Watch the gap between the seven weights grow. The example omits padding to show why a wider span leaves fewer complete windows.</p>
       <div class="demo">
-        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Dilated convolution animation"><canvas aria-label="Animation of a dilated convolution sweeping left to right at dilation rates one, two, four and eight" class="op" data-block="dilated" data-display-min-width="640" data-display-scale="1.5" data-period="24" role="img"></canvas></div>
+        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Dilated convolution animation"><canvas aria-label="A seven-weight filter spans more positions as dilation doubles. Without padding, fewer windows fit." class="op" data-block="dilated" data-display-min-width="640" data-display-scale="1.5" data-period="24" role="img"></canvas></div>
         <div class="controls" hidden>
           <button type="button" class="toggle">Pause</button>
           <input type="range" min="0" max="1000" value="0" aria-label="Dilated convolution animation 1 position">
@@ -149,7 +153,7 @@
       </div>
       <details class="formula">
         <summary>How the calculation works</summary>
-        <p>The filter has k weights per input channel. The dilation d determines the distance between adjacent weights.</p>
+        <p>The filter has <var>k</var> weights per channel. The distance between consecutive weights is <var>d</var> positions. Seven weights leave six gaps, so doubling the gap from one to two increases the span from seven to 13 positions.</p>
         <div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
   <mrow><mtext>weights</mtext><mo>=</mo><mi>k</mi><mo>=</mo><mn>7</mn></mrow>
   <mspace width="1.4em"/>
@@ -163,12 +167,11 @@
     <article id="same-padding" aria-labelledby="same-padding-title">
       <div class="byline"><span>Encoder &nbsp; / &nbsp; 04 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="same-padding-title">Padding a dilated convolution</h2>
-      <p>Near the ends of a sequence, part of the filter extends beyond the input. Adding zeros at both ends lets a stride-one layer produce one output for each input position.</p>
+      <p>A filter centred on the first or last day extends beyond the available record. Padding supplies values at the edges so the filter can still produce an output there. With stride one, <strong>same padding</strong> keeps the sequence length unchanged.</p>
       <div class="application">
         <h3>Stage 2 and final model · Section 5.3.2.6 · Figure 6.13</h3>
-        <p>Padding kept all 6,935 positions through the dilated layers in <a href="architectures.html#arch-dilated-d">Dilated D</a>. In the <a href="architectures.html#final-model">final model</a>, the dilated layers preserved the 867 positions left by the strided layers.</p>
+        <p>The trained models used zeros at the edges. In <a href="architectures.html#arch-dilated-d">Dilated D</a>, each layer preserved all 6,935 daily positions. In the <a href="architectures.html#final-model">final model</a>, the strided layers had already reduced the sequence to 867 positions. The dilated layers kept all 867.</p>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; Seven weights at dilation two span 13 positions. Six zeros at each end let 12 input positions produce 12 outputs.</p>
       <div class="demo">
         <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Padding a dilated convolution animation"><canvas aria-label="Seven kernel weights spaced two positions apart slide over twelve inputs with six zero-padding positions at each end, producing twelve outputs" class="op" data-block="dilatedSame" data-display-min-width="640" data-display-scale="1.5" data-period="12" role="img"></canvas></div>
         <div class="controls" hidden>
@@ -182,12 +185,15 @@
     <article id="activation" aria-labelledby="activation-title">
       <div class="byline"><span>Encoder &nbsp; / &nbsp; 05 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="activation-title">Nonlinear activation</h2>
-      <p>The Gaussian error linear unit (GELU) scales each value according to its size. This allows successive layers to model relationships that a single linear transformation cannot express.</p>
+      <p>An activation changes how strongly a filter response passes to the next layer. The Gaussian error linear unit (GELU) lets large positive values pass almost unchanged and moves large negative values towards zero.</p>
       <div class="application">
         <h3>Encoder and bridge · Section 6.4.5 · Figure 6.13</h3>
-        <p>The <a href="architectures.html#final-model">final model</a> used GELU after each encoder convolution and in the hidden layer of the bridge. A linear projection then produced the five embedding coordinates. <a href="architectures.html#arch-dilated-b">Dilated B</a> used a direct linear projection from the flattened feature maps.</p>
+        <p>The <a href="architectures.html#final-model">final model</a> used GELU after each encoder convolution and in the hidden layer of the bridge. This allowed the model to respond differently to the same temperature on a humid day and on a dry day.</p>
+        <details>
+          <summary>How were the five coordinates produced?</summary>
+          <p>A linear layer produced the five coordinates in the final model. <a href="architectures.html#arch-dilated-b">Dilated B</a> skipped the hidden layer and mapped the flattened feature maps directly to the embedding.</p>
+        </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; Follow the highlighted input along the curve. The straight line shows what the output would be if the input passed through unchanged.</p>
       <div class="demo">
         <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Nonlinear activation animation"><canvas aria-label="Animation of the GELU activation curve with a value sweeping along it, compared against the identity line" class="op" data-block="gelu" data-display-min-width="640" data-display-scale="1.5" data-general="true" data-period="7" role="img"></canvas></div>
         <div class="controls" hidden>
@@ -198,7 +204,7 @@
       </div>
       <details class="formula">
         <summary>How the calculation works</summary>
-        <p>The activation acts separately on the pre-activation value a for each channel q and position t.</p>
+        <p>GELU acts on each value <var>a</var> separately. Here, <var>q</var> identifies the channel and <var>t</var> identifies the position in the sequence.</p>
         <div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
   <msub><mi>h</mi><mrow><mi>q</mi><mo>,</mo><mi>t</mi></mrow></msub>
   <mo>=</mo>
@@ -213,14 +219,18 @@
     <article id="receptive-field" aria-labelledby="receptive-field-title">
       <div class="byline"><span>Encoder &nbsp; / &nbsp; 06 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="receptive-field-title">Growth of the receptive field</h2>
-      <p>The receptive field measures how much of the original sequence can influence one output position. Stride changes the spacing between positions available to the next layer. Dilation lets a layer reach further across those positions.</p>
+      <p>The receptive field measures how much of the original sequence can influence one output position. With a span longer than 365 days, one output can draw on observations a year apart.</p>
+      <p>Stacking stride-two layers widens the field but roughly halves the number of time positions at each layer. Doubling the dilation at each layer widens the field faster than stacking ordinary stride-one layers. With stride one and same padding, the time resolution stays the same.</p>
       <div class="application">
         <h3>Stage 3 · Section 6.4.3 · Tables 6.8 and 6.9</h3>
-        <p>Adding a fourth dilated layer to the <a href="architectures.html#arch-hybrid-sequential">sequential hybrid</a> increased the receptive field from 379 to 763 days in the <a href="architectures.html#final-model">final model</a>. The 763 days describe one convolutional output. The bridge combined information across the full record.</p>
+        <p>The <a href="architectures.html#arch-hybrid-sequential">sequential hybrid</a> covered up to 379 days per output. A fourth dilated layer extended that span to <strong>763 days</strong> in the <a href="architectures.html#final-model">final model</a>. One output could therefore capture a shift in the start of the rainy season from one year to the next. The bridge combined information across all 19 years.</p>
+        <details>
+          <summary>How did the model reach 763 days?</summary>
+          <p>After three strided layers, adjacent outputs were eight days apart. Each filter had seven weights, so the fourth dilated layer added six gaps of eight positions each. That added 6 × 8 × 8 = 384 days to the previous span of 379 days, giving 763 days.</p>
+        </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; The bars compare four layers with width-three filters. A wider bar means a longer span of the original input.</p>
       <div class="demo">
-        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Growth of the receptive field animation"><canvas aria-label="Four-layer comparison: standard receptive fields span 3, 5, 7 and 9 input positions; stride-two and increasing-dilation examples span 3, 7, 15 and 31" class="op tall" data-block="rf" data-display-min-width="640" data-display-scale="1.5" data-period="12" role="img"></canvas></div>
+        <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Growth of the receptive field animation"><canvas aria-label="With three weights per filter, four ordinary layers span nine positions. Stride two or doubling the dilation extends the span to 31 positions." class="op tall" data-block="rf" data-display-min-width="640" data-display-scale="1.5" data-period="12" role="img"></canvas></div>
         <div class="controls" hidden>
           <button type="button" class="toggle">Pause</button>
           <input type="range" min="0" max="1000" value="0" aria-label="Growth of the receptive field animation 1 position">
@@ -232,12 +242,15 @@
     <article id="pooling" aria-labelledby="pooling-title">
       <div class="byline"><span>Bridge &nbsp; / &nbsp; 07 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="pooling-title">Adaptive average pooling</h2>
-      <p>Pooling summarises a window of values by their mean. Adaptive pooling chooses the windows to produce a specified output length. Each channel is averaged separately.</p>
+      <p>Average pooling replaces a group of neighbouring values with their mean. Adaptive pooling starts with the number of outputs needed and chooses the groups to fit. Each feature map is averaged separately.</p>
       <div class="application">
         <h3>Stage 2 and final model · Figure 3.14 · Tables 6.7 and 6.9</h3>
-        <p><a href="architectures.html#arch-dilated-a">Dilated A</a> averaged all 6,935 positions into one value per channel. <a href="architectures.html#arch-dilated-d">Dilated D</a> retained 109 averages per channel. The <a href="architectures.html#arch-hybrid-sequential">sequential hybrid</a> and <a href="architectures.html#final-model">final model</a> reduced 867 positions to 109, keeping more detail than a single average.</p>
+        <p>The <a href="architectures.html#final-model">final model</a> and the <a href="architectures.html#arch-hybrid-sequential">sequential hybrid</a> reduced each feature map from 867 positions to 109 averages. Keeping the averages in time order preserved a rough indication of when a pattern occurred.</p>
+        <details>
+          <summary>What changes with a single average?</summary>
+          <p><a href="architectures.html#arch-dilated-a">Dilated A</a> took one average across all 6,935 positions per channel. <a href="architectures.html#arch-dilated-d">Dilated D</a> kept 109 averages per channel, preserving more information about timing.</p>
+        </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; The example shows one channel shrinking from 16 positions to four. Each highlighted group contributes one mean.</p>
       <div class="demo">
         <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Adaptive average pooling animation"><canvas aria-label="One of four channels shown with 16 input positions and four averages" class="op tall" data-block="pool" data-display-min-width="640" data-display-scale="1.5" data-period="8" role="img"></canvas></div>
         <div class="controls" hidden>
@@ -251,12 +264,15 @@
     <article id="pointwise" aria-labelledby="pointwise-title">
       <div class="byline"><span>Bridge &nbsp; / &nbsp; 08 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="pointwise-title">1 × 1 convolution</h2>
-      <p>A 1 × 1 convolution combines channels at the same time position. It changes the number of feature maps without drawing on neighbouring positions.</p>
+      <p>A 1 × 1 convolution mixes channels at one time step. Each filter learns how much weight to give each channel and uses the same weights at every time step. This can reduce the number of channels while keeping every time position.</p>
       <div class="application">
         <h3>Stage 2 · Section 5.3.2.6 · Table 6.7</h3>
-        <p><a href="architectures.html#arch-parallel-concat">Parallel concat</a> joined two sets of 128 channels and used a 1 × 1 convolution to reduce 256 channels to 128. The deterministic <a href="architectures.html#arch-parallel-sum">Parallel sum</a> design added the two embeddings instead. Both decoders used a final 1 × 1 convolution to combine their branches into six output series.</p>
+        <p>In <a href="architectures.html#arch-parallel-concat">Parallel concat</a>, the strided and dilated branches each produced 128 channels. Joining them gave 256 channels. A 1 × 1 convolution combined the two sets into 128 channels at each of the 109 positions.</p>
+        <details>
+          <summary>How did the parallel models combine their outputs?</summary>
+          <p>The deterministic <a href="architectures.html#arch-parallel-sum">Parallel sum</a> model added the two five-coordinate embeddings element by element. Both parallel decoders used a final 1 × 1 convolution to combine the branch outputs into six climate series.</p>
+        </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; Four channels become three at each position. The same weights apply at every position.</p>
       <div class="demo">
         <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="1 × 1 convolution animation"><canvas aria-label="Animation of a one by one convolution mixing feature channels independently at each temporal position" class="op tall" data-block="pointwise" data-display-min-width="640" data-display-scale="1.5" data-period="8" role="img"></canvas></div>
         <div class="controls" hidden>
@@ -267,7 +283,7 @@
       </div>
       <details class="formula">
         <summary>How the calculation works</summary>
-        <p>At time t, output channel q combines the C input channels with learnt weights and a bias.</p>
+        <p>At time <var>t</var>, the filter for output channel <var>q</var> takes a weighted sum of the <var>C</var> input channels and adds a bias.</p>
         <div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
   <msub><mi>y</mi><mrow><mi>q</mi><mo>,</mo><mi>t</mi></mrow></msub>
   <mo>=</mo><msub><mi>b</mi><mi>q</mi></msub><mo>+</mo>
@@ -281,12 +297,15 @@
     <article id="flattening" aria-labelledby="flattening-title">
       <div class="byline"><span>Bridge &nbsp; / &nbsp; 09 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="flattening-title">Flattening and the fully connected bridge</h2>
-      <p>Flattening lays out the feature maps as a single vector without changing any values. The bridge then learns how to combine these values into a compact representation of the site.</p>
+      <p>Flattening places all the values from the feature maps into one list. The fully connected layers, called the bridge, then learn how to combine values from different channels and times into a short description of the site.</p>
       <div class="application">
         <h3>Stage 1 and final model · Section 5.3.2.5 · Table 6.9</h3>
-        <p>The <a href="architectures.html#arch-stage1-single-head">single-head encoder</a> and <a href="architectures.html#final-model">final model</a> flattened 256 channels of 109 positions into 27,904 values. The bridge used 128 hidden units to produce five coordinates. The <a href="architectures.html#arch-stage1-multi-head">multi-head encoder</a> joined six such vectors, giving 167,424 inputs to its bridge.</p>
+        <p>The <a href="architectures.html#final-model">final model</a> flattened 256 feature maps with 109 positions each into 27,904 values. The bridge combined them through 128 hidden units to produce the <strong>five coordinates</strong> used to cluster sites.</p>
+        <details>
+          <summary>How did the two Stage 1 encoders differ?</summary>
+          <p>The <a href="architectures.html#arch-stage1-single-head">single-head encoder</a> also passed 27,904 values to the bridge. The <a href="architectures.html#arch-stage1-multi-head">multi-head encoder</a> joined six lists of that size, giving 167,424 values.</p>
+        </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; The top row gives the final model dimensions. The smaller network below illustrates the calculation with a few values.</p>
       <div class="demo">
         <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Flattening and the fully connected bridge animation"><canvas aria-label="Animation of a feature tensor being flattened and passed through a small network to an embedding" class="op xl" data-block="bridge" data-display-min-width="640" data-display-scale="1.5" data-general="true" data-period="9" role="img"></canvas></div>
         <div class="controls" hidden>
@@ -297,7 +316,7 @@
       </div>
       <details class="formula">
         <summary>How the calculation works</summary>
-        <p>The first layer maps the flattened vector v to hidden values h through GELU. The second layer maps h to the embedding z.</p>
+        <p>The first layer combines the flattened values <var>v</var> and applies GELU to produce the hidden values <var>h</var>. The second layer combines those values into the embedding <var>z</var>.</p>
         <div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
   <mi>h</mi><mo>=</mo><mi>GELU</mi>
   <mo form="prefix" stretchy="false">(</mo>
@@ -313,12 +332,15 @@
     <article id="decoder-bridge" aria-labelledby="decoder-bridge-title">
       <div class="byline"><span>Decoder &nbsp; / &nbsp; 10 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="decoder-bridge-title">Decoder bridge and reshape</h2>
-      <p>The decoder bridge expands an embedding into a longer vector using learnt weights. Reshaping then arranges the same values into channels and time positions so the decoder can process them as sequences.</p>
+      <p>The decoder starts with the five coordinates for a site. Its bridge learns to turn them into a longer list of values. Reshaping arranges that list into feature maps so the next layers can work along the time axis again.</p>
       <div class="application">
         <h3>Stage 1 and final model · Section 5.3.2.5 · Figure 6.13</h3>
-        <p>The <a href="architectures.html#final-model">final model</a> expanded five coordinates through 128 hidden units to 27,904 values, then reshaped them into 256 channels of 109 positions. The <a href="architectures.html#arch-stage1-multi-head">multi-head model</a> instead split 167,424 values into six blocks of that size, one per climate variable.</p>
+        <p>In the <a href="architectures.html#final-model">final model</a>, 128 hidden units helped expand five coordinates into 27,904 values. Reshaping gave the decoder 256 channels of 109 positions each, ready for <a href="#interpolation">interpolation</a>.</p>
+        <details>
+          <summary>How did the multi-head decoder differ?</summary>
+          <p>The <a href="architectures.html#arch-stage1-multi-head">multi-head decoder</a> split 167,424 values into six blocks of 27,904. Each block supplied a separate decoder branch for one climate variable.</p>
+        </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; The first animation shows the final decoder dimensions. The second uses 32 values to show how reshaping reverses flattening.</p>
       <div class="demo">
         <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Decoder bridge and reshape animation"><canvas aria-label="Animation of the decoder bridge expanding a five-value embedding through a hidden layer into a full feature tensor" class="op" data-block="decbridge" data-display-min-width="640" data-display-scale="1.5" data-general="true" data-period="7" role="img"></canvas></div>
         <div class="controls" hidden>
@@ -341,10 +363,10 @@
     <article id="interpolation" aria-labelledby="interpolation-title">
       <div class="byline"><span>Decoder &nbsp; / &nbsp; 11 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="interpolation-title">Linear interpolation</h2>
-      <p>Linear interpolation changes the length of a sequence by estimating values between neighbouring positions. Closer neighbours receive more weight. The calculation runs separately for each channel and introduces no learnt parameters.</p>
+      <p>Linear interpolation estimates values between neighbouring positions. Halfway between two values, it takes their average. Closer to either neighbour, it gives that neighbour more weight. Each channel is resized separately using this fixed rule.</p>
       <div class="application">
         <h3>Decoder implementation · Section 6.4.5 · Figure 6.13</h3>
-        <p>The decoder in the <a href="architectures.html#final-model">final model</a> used interpolation twice. First it expanded each channel from <strong>109 to 867</strong> positions before the dilated layers. The three stride-two transposed convolutions then produced 6,936 positions. A final adjustment from <strong>6,936 to 6,935</strong> aligned the six reconstructed series with the input days. The model diagram shows the target length.</p>
+        <p>The <a href="architectures.html#final-model">final model</a> used interpolation to expand each feature map from 109 to 867 positions for the dilated layers. The <a href="#transposed">transposed convolutions</a> then produced 6,936 positions. A second interpolation aligned the output with the 6,935 input days.</p>
         <details>
           <summary>Where else was interpolation used?</summary>
           <p>In <a href="architectures.html#arch-dilated-d">Dilated D</a>, the decoder expanded 109 positions directly to 6,935. In the <a href="architectures.html#arch-hybrid-sequential">Stage 2 sequential hybrid</a>, the first expansion stopped at 867, as in the final model.</p>
@@ -352,7 +374,6 @@
           <p>The six stride-two layers in the <a href="architectures.html#arch-stage1-single-head">single-head</a> and <a href="architectures.html#arch-stage1-multi-head">multi-head</a> decoders produced 6,976 positions. Interpolation aligned the output with the 6,935 input days.</p>
         </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; Five values illustrate how intermediate points are estimated. The example uses a simplified sampling grid.</p>
       <div class="demo">
         <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Linear interpolation animation"><canvas aria-label="Animation of linear interpolation inserting points between known feature values" class="op tall" data-block="interp" data-display-min-width="640" data-display-scale="1.5" data-general="true" data-period="7" role="img"></canvas></div>
         <div class="controls" hidden>
@@ -366,12 +387,15 @@
     <article id="transposed" aria-labelledby="transposed-title">
       <div class="byline"><span>Decoder &nbsp; / &nbsp; 12 of 12</span><a href="#operators">All operators ↑</a></div>
       <h2 id="transposed-title">Transposed convolution</h2>
-      <p>Each input value contributes to several output positions through a learnt filter. Contributions that overlap are added. The stride controls how far apart the contributions start. Increasing the length does not guarantee recovery of the original values.</p>
+      <p>A transposed convolution uses a learnt filter to spread each input value across several output positions. Where contributions overlap, they add together. With stride two, successive contributions start two positions apart, allowing the decoder to build a longer sequence.</p>
       <div class="application">
         <h3>Stage 2 and final model · Figure 3.13 · Section 6.4.5</h3>
-        <p>In the <a href="architectures.html#final-model">final decoder</a>, four dilated transposed layers kept the length at 867. Three stride-two layers then doubled it successively to 1,734, 3,468 and 6,936 before <a href="#interpolation">linear interpolation</a> aligned the output with the 6,935 input days. The <a href="architectures.html#arch-strided-baseline">strided baseline</a> used six stride-two layers.</p>
+        <p>The <a href="architectures.html#final-model">final decoder</a> kept 867 positions through four dilated layers. Three stride-two layers then doubled the length to 1,734, 3,468 and 6,936. A final <a href="#interpolation">interpolation</a> aligned the six reconstructed climate series with the original 6,935 days.</p>
+        <details>
+          <summary>How did the strided baseline expand the sequence?</summary>
+          <p>The <a href="architectures.html#arch-strided-baseline">strided baseline</a> used six stride-two transposed convolutions to expand the sequence from 109 positions.</p>
+        </details>
       </div>
-      <p class="example-note"><strong>Animation</strong> &nbsp; Five inputs contribute to 12 outputs. Watch the overlapping contributions add up.</p>
       <div class="demo">
         <div class="canvas-wrap operator-scroll" tabindex="0" role="region" aria-label="Transposed convolution animation"><canvas aria-label="Animation of a transposed convolution scattering each input across several output positions and summing the overlaps" class="op tall" data-block="transposed" data-display-min-width="640" data-display-scale="1.5" data-period="9" role="img"></canvas></div>
         <div class="controls" hidden>

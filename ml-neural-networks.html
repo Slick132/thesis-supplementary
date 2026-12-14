@@ -30,7 +30,7 @@
 <main>
 <section class="hero"><div class="wrap"><p class="eyebrow">Machine-learning guide</p><h1>Autoencoders and embedding geometry</h1><p class="lede">The thesis grouped sites by the distance between their embeddings. This page explains how the decoder helped check whether nearby embeddings represented similar climatic conditions. <a href="#geometry">Go to the geometry overview</a>.</p></div></section>
   <div class="wrap layout">
-    <aside class="toc" aria-label="Page contents"><strong>On this page</strong><a href="#autoencoder">Autoencoders</a><a href="#geometry">Autoencoder geometry</a><a href="#application">Application in this thesis</a><a href="#geometry-distance-question">Why latent distance needs checking</a><a href="#geometry-autoencoder-geometry">Geometric role of the autoencoder</a><a href="#geometry-pullback-metric">Decoder Jacobian and pullback metric</a><a href="#geometry-paths">Decoded paths and the shortest route</a><a href="#geometry-geodesics">Discrete geodesic procedure</a></aside>
+    <aside class="toc" aria-label="Page contents"><strong>On this page</strong><a href="#autoencoder">Autoencoders</a><a href="#geometry">Autoencoder geometry</a><a href="#application">Application in this thesis</a><a href="#geometry-distance-question">Why latent distance needs checking</a><a href="#geometry-autoencoder-geometry">Geometric role of the autoencoder</a><a href="#geometry-pullback-metric">Decoder Jacobian and pullback metric</a><a href="#geometry-paths">Decoded paths and the shortest route</a><a href="#geometry-geodesics">Discrete geodesic procedure</a><a href="#geometry-practice">Euclidean distance in practice</a></aside>
     <div class="longform">
       
       
@@ -275,7 +275,13 @@
         </figcaption>
       </figure>
       <p>Starting from the white square, the solid black route reaches the white circle by going around the red band. The teal route leads to another square in the same group. After decoding, the teal route is shorter even though the circle looks closer in the embedding.</p>
-      <p>Such a reversal was the concern behind <a href="#application">Research question IIc</a>. In the climate data, neighbouring sites with shorter embedding distances generally had shorter decoded paths. Euclidean distance therefore served as a practical guide to local similarity, even though individual pairs could differ.</p>
+    </section>
+
+    <section id="geometry-practice">
+      <h3>Euclidean distance in practice</h3>
+      <p>Researchers often assume that the latent space of a variational autoencoder is Euclidean <a href="#reference-4" aria-label="Reference 4">[4]</a>. In experiments on two image datasets, Shao <em>et al.</em> found little curvature in the learnt manifolds. Decoding a straight line between two embeddings produced a path almost as short as the estimated geodesic <a href="#reference-3" aria-label="Reference 3">[3]</a>.</p>
+      <p>Even on a flat surface, a decoder can stretch equal steps by different amounts. The red band illustrates how this can change which point appears closest. Arvanitidis <em>et al.</em> observed such a reversal in an example involving three handwritten digits <a href="#reference-1" aria-label="Reference 1">[1]</a>.</p>
+      <p>For <a href="#application">Research question IIc</a>, the thesis compared distances between neighbouring embeddings with decoded path lengths. Shorter embedding distances generally corresponded to shorter decoded paths. This supported the use of Euclidean distance as a proxy for local similarity in the reconstructed climate records.</p>
     </section>
 
     <section id="geometry-sources">
@@ -295,9 +301,15 @@
         </li>
         <li id="reference-3">
           Shao, H., Kumar, A. and Fletcher, P. T. (2018).
-          <a href="https://openaccess.thecvf.com/content_cvpr_2018_workshops/w10/html/Shao_The_Riemannian_Geometry_CVPR_2018_paper.html" rel="external">
+          <a href="https://openaccess.thecvf.com/content_cvpr_2018_workshops/papers/w10/Shao_The_Riemannian_Geometry_CVPR_2018_paper.pdf" rel="external">
             The Riemannian geometry of deep generative models
           </a>. Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition Workshops, 315–323.
+        </li>
+        <li id="reference-4">
+          Kalatzis, D., Eklund, D., Arvanitidis, G. and Hauberg, S. (2020).
+          <a href="https://proceedings.mlr.press/v119/kalatzis20a.html" rel="external">
+            Variational autoencoders with Riemannian Brownian motion priors
+          </a>. Proceedings of the 37th International Conference on Machine Learning, 119, 5053-5066.
         </li>
       </ol>
     </section>
