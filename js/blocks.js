@@ -1192,24 +1192,34 @@
     var configs = [
       {name:'Standard', detail:'stride 1, dilation 1', colour:'#61223B', strides:[1,1,1,1], dilations:[1,1,1,1]},
       {name:'Strided', detail:'stride 2, dilation 1', colour:'#4477AA', strides:[2,2,2,2], dilations:[1,1,1,1]},
-      {name:'Dilated', detail:'stride 1, dilation 1,2,4,8', colour:'#39846A', strides:[1,1,1,1], dilations:[1,2,4,8]}
+      {name:'Dilated', detail:'stride 1, dilation 2, 4, 8, 16', colour:'#39846A', strides:[1,1,1,1], dilations:[2,4,8,16]}
     ];
+    // Use one scale for every layer, including the first frame.
+    var maxSpan = 1;
+    configs.forEach(function (config) {
+      var span = 1, jump = 1;
+      config.spans = config.dilations.map(function (dilation, layer) {
+        span += 2 * dilation * jump;
+        jump *= config.strides[layer];
+        return span;
+      });
+      maxSpan = Math.max(maxSpan, span);
+    });
     var depth = Math.min(4, Math.floor(t * 5) + 1), col = (W-24)/3;
-    title(ctx, 'One output position: input span grows with depth (filter width 3)', 12, 18, W);
+    title(ctx, 'Illustrative example · Three weights per filter', 12, 18, W);
     configs.forEach(function(config,index){
-      var left=12+index*col, width=col-18, r=1, jump=1;
+      var left=12+index*col, width=col-18;
       ctx.fillStyle=config.colour; ctx.font='600 11px '+cssVar('--font','sans-serif');ctx.textAlign='left';ctx.fillText(config.name,left,42);
       fitMono(ctx,config.detail,width);ctx.fillText(config.detail,left,58);
       for(var layer=0;layer<4;layer++){
-        r += 2*config.dilations[layer]*jump; jump *= config.strides[layer];
-        var y=82+layer*(H-CAP-108)/4;
+        var r = config.spans[layer];
+        var y=76+layer*(H-116)/4;
         ctx.fillStyle=muted;ctx.globalAlpha=.12;ctx.fillRect(left,y+14,width,12);ctx.globalAlpha=1;
         ctx.font='10px '+cssVar('--font','sans-serif');ctx.fillStyle=ink;ctx.fillText('Layer '+(layer+1),left,y+7);
-        if(layer<depth){ctx.fillStyle=config.colour;ctx.fillRect(left,y+14,width*r/31,12);ctx.textAlign='right';ctx.fillText(r+' positions',left+width,y+7);ctx.textAlign='left';}
+        if(layer<depth){ctx.fillStyle=config.colour;ctx.fillRect(left,y+14,width*r/maxSpan,12);ctx.textAlign='right';ctx.fillText(r+' positions',left+width,y+7);ctx.textAlign='left';}
       }
     });
-    caption(ctx,W,H,'All bars use the same scale: 31 input positions.',
-      'Stride increases spacing for later layers; dilation spaces the positions read within a layer.');
+    caption(ctx,W,H,'Each bar shows the input span for one output, including gaps between sampled positions.');
   };
 
   /* 15. forward pass: a general feedforward network computing one
