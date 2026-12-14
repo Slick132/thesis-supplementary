@@ -148,14 +148,13 @@
   <div>
     <p>The demonstration used the sum of squared errors across 24 time points plus 0.05 times the KL divergence. The graph shows the weighted penalty. The score shows the unweighted divergence.</p>
     <p>The climate VAE used a Gaussian reconstruction term and a KL weight of one, as described in Section 5.3.2.2.</p>
-    <p>The contours mark a Mahalanobis radius of one around the selected mean and the prior mean.</p>
   </div>
 </details>
 </section>
 
     <section id="generation">
       <h2>What the VAE learnt from handwritten digits</h2>
-      <p>The MNIST example shows where handwritten digits appear in the latent space.</p>
+      <p>A separate VAE was trained on the MNIST dataset to visualise the learnt embeddings. Decoding points along a path through the latent space illustrates how one handwritten digit can gradually change into another.</p>
 <figure class="figure-panel"><img src="images/vae/MNISTExamples.png" alt="Examples of handwritten digits from the MNIST dataset"><figcaption>Example observations from the MNIST dataset.</figcaption></figure>
 <h3>Where similar digits appear</h3>
 <p>Each point represents a 28 × 28 pixel image compressed to two or three coordinates. Images of the same digit often group together, with some overlap.</p>
