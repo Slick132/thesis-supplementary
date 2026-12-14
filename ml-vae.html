@@ -164,7 +164,7 @@
 <figure class="figure-panel" id="three-d"><img src="images/vae/VAE3DMNIST.png" alt="Three-dimensional variational-autoencoder representation of MNIST digits"><figcaption>Three-dimensional latent representation of MNIST digits.</figcaption></figure>
 </div>
 <h3 id="interpolation">Decoding the points between digits</h3>
-<p>The decoder generates each row from equally spaced points along a straight line between two digit-class centres.</p>
+<p>The decoder generates each row from equally spaced points along a straight line between two digit-class centres. In the third row, a two gradually becomes a three. Regularising the latent space with the <a href="#kl">KL term</a> can encourage smooth transitions like this.</p>
 <figure class="figure-panel"><img src="images/vae/DigitsGeneratedFrom3DVAE.png" alt="Digit images decoded along interpolations between latent class centres"><figcaption>The first row runs from zero to one. Several intermediate images resemble a three.</figcaption></figure>
 <p>Equal steps in the embedding can produce uneven changes in the images. The thesis <a href="ml-neural-networks.html#geometry-distance-question">checked for the same effect in reconstructed climate records</a>.</p>
 </section>
