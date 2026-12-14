@@ -70,10 +70,11 @@
 <section><div class="wrap">
 <h2>From illustration to representation learning</h2>
 <p>The surface coordinates in this illustration are known because the Swiss roll was constructed from them. In real applications, the underlying coordinates are usually unknown and must be estimated from observations.</p>
-<p>Autoencoders provide one approach to learning representations, but are not guaranteed to recover the underlying manifold or unfold it as neatly as this example.</p>
+<p>An autoencoder provides one way to estimate the data manifold. In the thesis, the encoder mapped the daily climate records at each site to five coordinates. The decoder used these coordinates to reconstruct the records. Varying the coordinates traces out a <a href="ml-neural-networks.html#geometry-autoencoder-geometry">surface in the original data space</a> that can approximate the manifold near the training data <a href="#reference-1" aria-label="Reference 1">[1]</a>.</p>
+<p>For example, an autoencoder could reconstruct the Swiss roll accurately without recovering the original coordinates or unfolding the sheet as neatly as in the illustration.</p>
 <p><a href="representation-learning.html">Continue to representation learning →</a></p>
 <h2>Reference</h2>
-<p id="reference-1">[1] I. Goodfellow, Y. Bengio and A. Courville. <em>Deep Learning</em>. MIT Press, 2016. <a href="https://www.deeplearningbook.org/contents/ml.html">Section 5.11.3: Manifold Learning, pp. 157–161</a>.</p>
+<p id="reference-1">[1] I. Goodfellow, Y. Bengio and A. Courville. <em>Deep Learning</em>. MIT Press, 2016. <a href="https://www.deeplearningbook.org/contents/ml.html">Section 5.11.3, Manifold Learning, pp. 157-161</a>, and <a href="https://www.deeplearningbook.org/contents/autoencoders.html">Section 14.6, Learning Manifolds with Autoencoders</a>.</p>
 </div></section>
 </main>
 <footer class="site-footer"><div class="wrap"><p>Electronic supplementary material for a Master of Commerce thesis, Stellenbosch University.</p></div></footer>

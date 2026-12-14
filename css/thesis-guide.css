@@ -56,3 +56,22 @@
   .guide-overview .hero { padding-top: 26px; }
   .guide-topics .card, .method-steps .card { padding: 18px; }
 }
+
+/* Keep the tree in the open margin beside the last section on these pages. */
+@media (min-width: 1580px) {
+  :is([data-page="overview"], [data-page="machine-learning"], [data-page="feature-distributions"]) > .site-footer {
+    position: relative;
+    --side-space: calc(100% - var(--wrap));
+  }
+  :is([data-page="overview"], [data-page="machine-learning"], [data-page="feature-distributions"]) > .site-footer::before {
+    content: "";
+    position: absolute;
+    right: calc(var(--side-space) / 4 + 12px);
+    bottom: 100%;
+    transform: translate(50%, 1.16%);
+    width: clamp(70px, var(--side-space) / 3, 150px);
+    aspect-ratio: 1 / 2;
+    background: url("../images/eucalyptus.png") center bottom / contain no-repeat;
+    pointer-events: none;
+  }
+}
