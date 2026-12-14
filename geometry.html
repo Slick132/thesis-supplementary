@@ -1,1 +1,10 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Autoencoder geometry has moved</title><meta name="robots" content="noindex, nofollow, noarchive"><script>const anchor=location.hash.slice(1);location.replace('ml-neural-networks.html#'+(anchor?'geometry-'+anchor:'geometry'));</script></head><body><p>This material is now part of <a href="ml-neural-networks.html#geometry">Autoencoders and embedding geometry</a>.</p></body></html>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Autoencoder geometry has moved</title><meta name="robots" content="noindex, nofollow, noarchive"><script>
+const anchor = location.hash.slice(1);
+const destinations = new Map([
+  ['manifold-hypothesis', 'manifold-hypothesis.html'],
+  ['curvature', 'ml-neural-networks.html#geometry-autoencoder-geometry'],
+  ['thesis-analysis', 'ml-neural-networks.html#application']
+]);
+const section = anchor ? 'geometry-' + anchor : 'geometry';
+location.replace(destinations.get(anchor) || 'ml-neural-networks.html#' + section);
+</script></head><body><p>This material is now part of <a href="ml-neural-networks.html#geometry">Autoencoders and embedding geometry</a>.</p></body></html>

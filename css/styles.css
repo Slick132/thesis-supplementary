@@ -479,7 +479,8 @@ math { font-family: 'Latin Modern Math', 'Cambria Math', 'STIX Two Math', serif;
 
 .longform { min-width: 0; }
 .longform section { padding: 12px 0 34px; }
-.longform h2 { scroll-margin-top: 78px; }
+/* Keep the linked heading below the fixed site header. */
+.longform section[id], .longform h2, .longform h3[id] { scroll-margin-top: 78px; }
 .longform p { max-width: 78ch; }
 
 .figure-panel {
