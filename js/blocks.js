@@ -1420,11 +1420,18 @@
     var ctx = canvas.getContext('2d');
     var W = 0, H = 0, t = 0, raf = null, playing = false, last = 0;
     period = period || 6;
+    var demo = canvas.closest('.operators-page .demo');
+    var controls = demo && demo.querySelector('.controls');
+    var paused = !!controls && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var visible = false;
+    var slider;
+    if (paused) t = 0.65;
 
     function resize() {
       var dpr = (kind === 'ffwd' || kind === 'backprop') ? Math.max(2, Math.min(window.devicePixelRatio || 1, 3)) : Math.min(window.devicePixelRatio || 1, 2);
       var r = canvas.getBoundingClientRect();
-      W = r.width; H = r.height;
+      W = demo ? canvas.clientWidth : r.width;
+      H = demo ? canvas.clientHeight : r.height;
       if (!W || !H) return;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
@@ -1446,6 +1453,7 @@
       ctx.scale(displayScale, displayScale);
       drawFn(ctx, W / displayScale, H / displayScale, t);
       ctx.restore();
+      if (slider) slider.value = String(Math.round(t * 1000));
     }
     var dwell = 0;
     var DWELL = 1.1;      /* seconds to hold the finished frame before looping */
@@ -1471,8 +1479,29 @@
     function play() { if (!playing) { playing = true; last = 0; raf = requestAnimationFrame(tick); } }
     function pause() { playing = false; if (raf) cancelAnimationFrame(raf); raf = null; }
 
+    function syncPlayback() {
+      if (visible && !paused) play(); else pause();
+    }
+    if (controls) {
+      var toggle = controls.querySelector('.toggle');
+      slider = controls.querySelector('input');
+      function setPaused(value) {
+        paused = value;
+        toggle.textContent = paused ? 'Play' : 'Pause';
+        syncPlayback();
+      }
+      controls.hidden = false;
+      setPaused(paused);
+      toggle.addEventListener('click', function () { setPaused(!paused); });
+      slider.addEventListener('input', function () {
+        setPaused(true);
+        dwell = 0;
+        t = Math.min(0.9999, Number(slider.value) / 1000);
+        render();
+      });
+    }
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) play(); else pause(); });
+      es.forEach(function (e) { visible = e.isIntersecting; syncPlayback(); });
     }, { threshold: 0.25 });
     io.observe(canvas);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);

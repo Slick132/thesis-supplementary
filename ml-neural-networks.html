@@ -23,13 +23,14 @@
   }
 </style>
 <script defer src="js/site-nav.js"></script>
+<link rel="stylesheet" href="css/thesis-guide.css">
 </head>
 <body data-page="neural-networks">
 <header class="site-header"><div class="wrap"><a class="brand" href="index.html">Environmental regionalisation <span>supplementary material</span></a></div></header>
 <main>
 <section class="hero"><div class="wrap"><p class="eyebrow">Machine-learning guide</p><h1>Autoencoders and embedding geometry</h1><p class="lede">The thesis grouped sites by the distance between their embeddings. This page explains how the decoder helped check whether nearby embeddings represented similar climatic conditions. <a href="#geometry">Go to the geometry overview</a>.</p></div></section>
   <div class="wrap layout">
-    <aside class="toc" aria-label="Page contents"><strong>On this page</strong><a href="#autoencoder">Autoencoders</a><a href="#geometry">Autoencoder geometry</a><a href="#geometry-distance-question">Why latent distance needs checking</a><a href="#geometry-autoencoder-geometry">Geometric role of the autoencoder</a><a href="#geometry-pullback-metric">Decoder Jacobian and pullback metric</a><a href="#geometry-paths">Decoded paths and the shortest route</a><a href="#geometry-geodesics">Discrete geodesic procedure</a></aside>
+    <aside class="toc" aria-label="Page contents"><strong>On this page</strong><a href="#autoencoder">Autoencoders</a><a href="#geometry">Autoencoder geometry</a><a href="#application">Application in this thesis</a><a href="#geometry-distance-question">Why latent distance needs checking</a><a href="#geometry-autoencoder-geometry">Geometric role of the autoencoder</a><a href="#geometry-pullback-metric">Decoder Jacobian and pullback metric</a><a href="#geometry-paths">Decoded paths and the shortest route</a><a href="#geometry-geodesics">Discrete geodesic procedure</a></aside>
     <div class="longform">
       
       
@@ -38,17 +39,16 @@
       <section id="autoencoder"><h2>Autoencoders</h2><p>An autoencoder contains an encoder that maps an observation to a lower-dimensional embedding and a decoder that reconstructs the observation from the embedding. Training minimises reconstruction error, so the bottleneck must retain information required to reproduce the inputs.</p><div class="eq"><math display="block"><mi mathvariant="bold">z</mi><mo>=</mo><msub><mi>g</mi><mtext>enc</mtext></msub><mo>(</mo><mi mathvariant="bold">x</mi><mo>)</mo><mo>,</mo><mspace width="1em"/><mover><mi mathvariant="bold">x</mi><mo>^</mo></mover><mo>=</mo><msub><mi>g</mi><mtext>dec</mtext></msub><mo>(</mo><mi mathvariant="bold">z</mi><mo>)</mo></math></div><p>The <a href="convolutional-operators.html">neural-network operators page</a> illustrates the convolutional and pooling operations with animated examples.</p></section>
       <section id="geometry">
     <h2>Autoencoder geometry</h2>
-    <div class="note">
-      <p><strong>Do nearby embeddings represent similar climates?</strong></p>
-      <p>Two sites can be close in embedding space yet have very different reconstructed rainfall patterns. The decoder can magnify even a small difference between their embeddings.</p>
-      <p>A straight line between the embeddings can also trace a curved path on the reconstructed surface. Euclidean distance between the embeddings alone does not capture this stretching or curvature.</p>
-      <p class="fig-note"><strong>In the thesis</strong> · For neighbouring embeddings, shorter Euclidean distances generally corresponded to shorter <a href="#geometry-paths">decoded paths</a>. This supported using Euclidean distance as a proxy for local similarity.</p>
-      <p class="fig-note">Methods · Section 5.3.3.2.6 &nbsp; / &nbsp; Results · Section 6.5.2.6, Figure 6.31 and Table 6.16.</p>
-    </div>
+    <aside class="thesis-application" id="application" aria-labelledby="application-title">
+      <h3 id="application-title">Application in this thesis</h3>
+      <p>Research question IIc asked whether sites close together in the embedding had similar reconstructed climates. A straight line between two embeddings can trace a curved path after decoding, so the study compared Euclidean distances with <a href="#geometry-paths">decoded path lengths</a>.</p>
+      <p>Among neighbouring sites, shorter distances generally corresponded to shorter decoded paths. This supported the use of Euclidean distance as a proxy for local similarity.</p>
+      <p class="thesis-ref">Sections 5.3.3.2.6 and 6.5.2.6 · Figure 6.31 · Table&nbsp;6.16</p>
+    </aside>
     <section id="geometry-distance-question">
       <h3>Why latent distance needs checking</h3>
-      <p>Clustering with Euclidean distance treats two steps of equal length in the embedding as equally large differences between sites. Training an autoencoder to reconstruct the inputs does not guarantee that these steps produce equally large changes after decoding.</p>
-      <p>In the example below, the dashed line joins two nearby embeddings. The red band between them marks an area where the decoder magnifies small differences.</p>
+      <p>In the illustration below, the dashed line joins two nearby embeddings. The red band marks an area where the decoder magnifies small differences. The two sites could therefore have very different reconstructed rainfall patterns.</p>
+      <p>Even so, <em>K</em>-means would group the two sites together if they shared the same nearest cluster centre. The algorithm uses straight-line distances to the centres in embedding space. It does not measure how far apart the reconstructions lie along the decoded surface.</p>
       <figure class="figure-panel">
         <svg viewBox="0 0 520 358" role="img" aria-labelledby="decoder-combined-title decoder-combined-desc" font-family="'Inter','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif">
           <title id="decoder-combined-title">Local decoder magnification across the code plane</title>

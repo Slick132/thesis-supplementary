@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/architectures.css">
 <script defer src="js/site-nav.js"></script>
+<link rel="stylesheet" href="css/thesis-guide.css">
 </head>
 <body data-page="architectures">
 
@@ -33,7 +34,10 @@
   <header class="search-intro">
     <p class="eyebrow">Chapter 5 · Section 5.3.2 &nbsp; / &nbsp; Chapter 6 · Section 6.4</p>
     <h1>Architecture search and results</h1>
-    <p>Follow the deterministic and variational autoencoders through three stages of selection. Each stage pairs the designs from Chapter 5 with their validation results in Chapter 6.</p>
+    <aside class="thesis-application" id="application" aria-labelledby="application-title">
+      <h2 id="application-title">Application in this thesis</h2>
+      <p>The three stages below formed part of <a href="index.html#approach">step two in Figure 5.2</a>. Each stage pairs the deterministic and variational designs from Chapter 5 with their validation results in Chapter 6. The <a href="#final-model">selected model</a> supplied the five coordinates used to group sites.</p>
+    </aside>
     <div class="guide-links">
       <a href="#search-results">Results index</a>
       <a href="#results-settings">Training settings and metrics</a>
@@ -95,7 +99,7 @@
   <section id="stage1" class="stage" aria-labelledby="heading1">
     <div class="ref-line">Methods · 5.3.2.5 <span>Results · 6.4.1</span> <a href="#results-stage1">View results · Table 6.6 ↓</a></div>
     <h2 id="heading1">One shared encoder or six separate encoders?</h2>
-    <p class="decision">Both pipelines retained the <strong>single-head encoder</strong> for the six climate variables. Separate encoders reconstructed the inputs more accurately but required about six times as many parameters. The shared deterministic encoder also distributed variance more evenly across latent dimensions.</p>
+    <p class="decision">Both the deterministic autoencoder and the variational autoencoder (VAE) retained the <strong>single-head encoder</strong> shared by all six climate variables.</p>
     <div id="topologies" class="choices" role="group" aria-label="Stage 1 encoder topologies"></div>
     <div class="model-host"></div>
     <details class="results" id="results-stage1">
@@ -229,7 +233,7 @@
 <script src="js/arch-data.js"></script>
 <script src="js/arch-engine.js?v=stages"></script>
 <script src="js/blocks.js"></script>
-<script src="js/arch-page.js?v=stages"></script>
+<script src="js/arch-page.js?v=stage1-validation"></script>
 <script src="js/recon.js"></script>
 </body>
 </html>

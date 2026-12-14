@@ -6,14 +6,22 @@
 <meta name="description" content="Illustrated self-organising map tutorial using the Iris dataset.">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
 <link rel="stylesheet" href="css/styles.css"><script defer src="js/site-nav.js"></script>
+<link rel="stylesheet" href="css/thesis-guide.css">
 </head>
 <body data-page="som">
 <header class="site-header"><div class="wrap"><a class="brand" href="index.html">Environmental regionalisation <span>supplementary material</span></a></div></header>
 <main>
-<section class="hero"><div class="wrap"><p class="eyebrow">Machine-learning guide</p><h1>Self-organising maps</h1><p class="lede">This page accompanies the self-organising map material in the thesis and appendix. It provides an illustrative example of a self-organising map fitted to the Iris dataset, separate from the environmental analysis.</p></div></section>
+<section class="hero"><div class="wrap"><p class="eyebrow">Machine-learning guide</p><h1>Self-organising maps</h1><p class="lede">The Iris example shows how a self-organising map places flowers with similar measurements near one another on a grid. Each grid cell stores a representative vector, called a codebook vector.</p></div></section>
   <div class="wrap layout">
-    <aside class="toc" aria-label="Page contents"><strong>On this page</strong><a href="#example">Iris example</a><a href="#umatrix">Unified distance matrix</a><a href="#planes">Component planes</a><a href="#codebooks">Codebook clustering</a><a href="#prediction">Prediction</a></aside>
+    <aside class="toc" aria-label="Page contents"><strong>On this page</strong>
+    <a href="#application">Application in this thesis</a><a href="#example">Iris example</a><a href="#umatrix">Unified distance matrix</a><a href="#planes">Component planes</a><a href="#codebooks">Codebook clustering</a><a href="#prediction">Prediction</a></aside>
     <div class="longform">
+    <aside class="thesis-application" id="application" aria-labelledby="application-title">
+      <h2 id="application-title">Application in this thesis</h2>
+      <p>The Iris map groups flowers by four measurements. The thesis used the same method to group sites by 33 climate features. In Figure 6.5, the <a href="#umatrix">U-matrix</a> on the left shows how much neighbouring codebook vectors differ. The right panel shows the three groups obtained by <a href="#codebooks">clustering those vectors</a>. Section 6.2 compares the map with the other handcrafted-feature baselines.</p>
+      <p class="thesis-ref">Sections 5.2.2 and 6.2.3 · Figure 6.5</p>
+    </aside>
+
       <section id="example"><h2>Iris example</h2><p>The Iris dataset contains 150 flowers from three species. Each flower is represented by sepal length, sepal width, petal length and petal width. The example is tutorial material and was not part of the environmental analysis.</p><div class="grid grid-3"><figure class="figure-panel"><img src="images/som/Iris_setosa.jpg" alt="Iris setosa flower"><figcaption><i>Iris setosa</i></figcaption></figure><figure class="figure-panel"><img src="images/som/Iris_versicolor.jpg" alt="Iris versicolor flower"><figcaption><i>Iris versicolor</i></figcaption></figure><figure class="figure-panel"><img src="images/som/Iris_virginica.jpg" alt="Iris virginica flower"><figcaption><i>Iris virginica</i></figcaption></figure></div></section>
       <section id="umatrix">
         <h2>Unified distance matrix</h2>

@@ -209,7 +209,22 @@
     if (spec.parallel) details.append(el('p', 'fig-note',
       'The illustrated dilation schedule of 2, 4, 8, 16, 32 and 64 is inferred from the reported 757-day receptive field.'));
     card.append(details);
-    if (spec.why && !(pipeline && spec.id === hybrid)) {
+    if (context === 'stage1') {
+      const notes = fold('Why the single-head encoder was retained · Section 6.4.1');
+      const validation = el('div', 'scores');
+      validation.append(el('span', '', 'Deterministic ' + (spec.heads === 6 ? 'multi-head' : 'single-head') + ' · Validation'));
+      const rank = el('span', '', 'Effective-rank ratio ');
+      rank.append(el('b', '', metrics.erank_det.toFixed(3)));
+      const condition = el('span', '', 'Condition number ');
+      condition.append(el('b', '', metrics.kappa_det.toFixed(1)));
+      validation.append(rank, condition);
+      notes.append(validation, el('p', '',
+        'The deterministic multi-head model reconstructed more accurately, but required approximately six times as many parameters and produced a lower effective-rank ratio and a higher condition number. ' +
+        'The single-head model led on the remaining latent and cluster diagnostics and was therefore retained. ' +
+        'The two variational topologies were closer, but the smaller reconstruction advantage of the multi-head VAE did not justify the same six-fold parameter increase. ' +
+        'The single-head VAE was also retained.'));
+      card.append(notes);
+    } else if (spec.why && !(pipeline && spec.id === hybrid)) {
       const notes = fold('Selection notes for this design');
       const sections = spec.why.split(/(?=Variational: |Variational metrics: |Per-channel validation FVU: |Deterministic block-level parameters: )/);
       sections.forEach(text => notes.append(el('p', '', text)));
@@ -307,7 +322,9 @@
       row.setAttribute('aria-current', 'true');
       const caption = row.closest('table').createCaption();
       caption.className = 'match-note';
-      caption.textContent = 'The shaded row matches the selected diagram.';
+      caption.textContent = stage === 'stage1'
+        ? 'The two shaded rows show the selected encoder in the deterministic and variational pipelines.'
+        : 'The shaded row matches the selected diagram.';
     };
     if (stage === 'stage1') {
       const table = get('results-stage1').querySelector('tbody');

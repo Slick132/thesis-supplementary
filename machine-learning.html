@@ -8,27 +8,62 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
 <link rel="stylesheet" href="css/styles.css">
 <script defer src="js/site-nav.js"></script>
+<link rel="stylesheet" href="css/thesis-guide.css">
 </head>
 <body data-page="machine-learning">
 <header class="site-header"><div class="wrap"><a class="brand" href="index.html">Environmental regionalisation <span>supplementary material</span></a></div></header>
-<main>
+<main class="guide-overview">
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">Extended methodological background</p>
+      <p class="eyebrow">Chapter 3 · Machine-learning methods</p>
       <h1>Machine-learning guide</h1>
-      <p class="lede">These pages explain some of the machine-learning methods used in the thesis, including representation learning, dimensionality reduction, clustering and predictive modelling.</p>
+      <aside class="thesis-application" id="application" aria-labelledby="application-title">
+        <h2 id="application-title">Application in this thesis</h2>
+        <p>How much information about climate do five numbers retain? The thesis compared an autoencoder trained on six daily climate series with baselines built from 33 climate summaries. The examples below explain how each approach represented a site.</p>
+        <p class="thesis-ref"><a href="index.html#approach">Four steps in Figure 5.2</a> · Sections 5.2.2 and 5.3</p>
+      </aside>
     </div>
   </section>
-  <section><div class="wrap">
-    <div class="grid grid-2">
-    <article class="card"><h2>Manifold hypothesis</h2><p>High-dimensional observations often concentrate on lower-dimensional structures, so a smaller set of intrinsic coordinates can describe the underlying degrees of freedom.</p><p><a href="manifold-hypothesis.html">Open this page</a></p></article>
-    <article class="card"><h2>Representation learning</h2><p>Feature transformations, dimensionality, invariance, disentanglement and the role of the learned representation in environmental regionalisation.</p><p><a href="representation-learning.html">Open this page</a></p></article>
-    <article class="card"><h2>Autoencoders and embedding geometry</h2><p>The encoder-decoder structure, the geometry of the code space, decoder-induced distortion, the pullback metric and geodesic paths.</p><p><a href="ml-neural-networks.html">Open this page</a></p></article>
-    <article class="card"><h2>Neural-network operators</h2><p>One-dimensional convolution, stride, dilation, receptive fields, pooling, transposed convolution and channel mixing.</p><p><a href="convolutional-operators.html">Open this page</a></p></article>
-    <article class="card"><h2>Self-organising maps</h2><p>The unified distance matrix, component planes and clustering of codebook vectors, illustrated with the Iris dataset.</p><p><a href="ml-som.html">Open this page</a></p></article>
-    <article class="card"><h2>Variational autoencoders</h2><p>Latent distributions, the reparameterisation step, data generation and two- and three-dimensional latent-space illustrations.</p><p><a href="ml-vae.html">Open this page</a></p></article>
+  <div class="wrap">
+    <div class="grid grid-2 guide-topics">
+      <article class="card">
+        <p class="eyebrow">Section 3.1.10</p>
+        <h2>Manifold hypothesis</h2>
+        <p>Why might a few coordinates capture patterns across 41,610 climate values at one site?</p>
+        <a href="manifold-hypothesis.html">Explore the rolled sheet and climate example</a>
+      </article>
+      <article class="card">
+        <p class="eyebrow">Section 3.1.10</p>
+        <h2>Representation learning</h2>
+        <p>How does a model distribute information about temperature, rainfall, humidity and wind across five coordinates?</p>
+        <a href="representation-learning.html">Interpret the five learnt coordinates</a>
+      </article>
+      <article class="card">
+        <p class="eyebrow">Section 3.1.10</p>
+        <h2>Autoencoders and embedding geometry</h2>
+        <p>Do sites close together in the embedding still have similar daily climate records after decoding?</p>
+        <a href="ml-neural-networks.html">Compare distances before and after decoding</a>
+      </article>
+      <article class="card">
+        <p class="eyebrow">Section 3.1.12</p>
+        <h2>Neural-network operators</h2>
+        <p>How do convolution and pooling combine daily observations across time, and how does the decoder restore the sequence?</p>
+        <a href="convolutional-operators.html">Trace the encoder and decoder operations</a>
+      </article>
+      <article class="card">
+        <p class="eyebrow">Section 3.1.9</p>
+        <h2>Self-organising maps</h2>
+        <p>How does a grid of representative vectors group similar observations? The Iris example illustrates the climate baseline.</p>
+        <a href="ml-som.html">Read the Iris map and its U-matrix</a>
+      </article>
+      <article class="card">
+        <p class="eyebrow">Section 3.1.11</p>
+        <h2>Variational autoencoders</h2>
+        <p>What changes when the encoder learns a distribution for each site? How did the variational model compare with the deterministic model?</p>
+        <a href="ml-vae.html">Explore sampling and model selection</a>
+      </article>
     </div>
-  </div></section>
+  </div>
 </main>
 <footer class="site-footer"><div class="wrap"><p>Electronic supplementary material for a Master of Commerce thesis, Stellenbosch University.</p></div></footer>
 </body>

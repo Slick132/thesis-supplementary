@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/styles.css?v=20260831-2">
 <script defer src="js/site-nav.js?v=20260831-2"></script>
 <script defer src="js/data-timeline.js"></script>
+<link rel="stylesheet" href="css/thesis-guide.css">
 </head>
 <body data-page="overview">
 
@@ -221,26 +222,26 @@
   </div>
 </section>
 
-<section>
+<section id="approach">
   <div class="wrap">
     <h2>The approach</h2>
-    <p class="section-lede">
-      A general four-stage framework, instantiated here on daily climate data.
-    </p>
-    <div class="grid grid-4">
-      <div class="card"><h3 style="margin-top:0">1. Prepare</h3><p style="font-size:0.92rem">
-        Split the sites, transform the skewed channels and scale the six variables, without ever
-        fitting a statistic on data outside the training partition.</p></div>
-      <div class="card"><h3 style="margin-top:0">2. Represent</h3><p style="font-size:0.92rem">
-        Train a convolutional autoencoder that compresses each site from 6 by 6,935 values to a
-        five-dimensional vector.</p></div>
-      <div class="card"><h3 style="margin-top:0">3. Evaluate</h3><p style="font-size:0.92rem">
-        Check what the embedding retained, refine the model where the check fails, and feed the
-        result back into stage two.</p></div>
-      <div class="card"><h3 style="margin-top:0">4. Apply</h3><p style="font-size:0.92rem">
-        Cluster the embedding into regions, compare against the rule-based classification, and test
-        the regions on a forestry question.</p></div>
+    <p class="section-lede">Figure 5.2 traces four steps from daily climate records to environmental regions.</p>
+    <div class="grid grid-4 method-steps">
+      <div class="card"><h3>1. Prepare</h3>
+        <p>Split the sites into training, validation and test sets. Transform precipitation and wind speed, then scale all six variables using training data.</p></div>
+      <div class="card"><h3>2. Learn</h3>
+        <p>Design, train and select an <a href="architectures.html">autoencoder</a> to represent each site by five coordinates learnt from 6,935 days of climate data.</p></div>
+      <div class="card"><h3>3. Evaluate</h3>
+        <p>Test how accurately the <a href="representation-learning.html#application">five coordinates</a> predict elevation and the 33 climate features at each site.</p></div>
+      <div class="card"><h3>4. Group sites</h3>
+        <p>Examine <a href="ml-neural-networks.html#geometry">distances between sites</a> in the embedding and compare clustering methods to define regions.</p></div>
     </div>
+    <aside class="thesis-application" id="application" aria-labelledby="application-title">
+      <h3 id="application-title">Application in this thesis</h3>
+      <p>Step two included a three-stage architecture search. <a href="architectures.html#stage1">Stage 1</a> compared a shared encoder with separate encoders for each variable. <a href="architectures.html#stage2">Stage 2</a> tested convolutional operators. <a href="architectures.html#stage3">Stage 3</a> refined model depth, width and training settings.</p>
+      <p class="thesis-ref">Figure 5.2 · Sections 5.3.2 and 6.4 · Tables 6.6, 6.7 and 6.8</p>
+    </aside>
+    <p>The study then <a href="feature-distributions.html">compared the learnt regions with the Köppen-Geiger classes</a> in Section 6.7 and assessed species performance in forestry trials in Chapter 7.</p>
   </div>
 </section>
 

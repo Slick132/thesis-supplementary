@@ -1,0 +1,58 @@
+/* Shared links between the supplementary examples and the thesis. */
+#approach, .thesis-application { scroll-margin-top: 82px; }
+.thesis-application {
+  margin: 18px 0 24px;
+  padding: 16px 20px;
+  background: var(--paper);
+  border-left: 3px solid var(--eyebrow);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--ink);
+  font-size: .97rem;
+  line-height: 1.55;
+}
+.thesis-application > :is(h2,h3) {
+  margin: 0;
+  font-size: 1.04rem;
+  line-height: 1.35;
+  color: var(--heading);
+  letter-spacing: normal;
+}
+.thesis-application > p {
+  margin: 6px 0 0;
+  max-width: 86ch;
+}
+.thesis-application .thesis-ref {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: .87rem;
+}
+.thesis-application a, .guide-topics a, .method-steps a {
+  text-underline-offset: .17em;
+}
+.thesis-application a[href="#umatrix"] { white-space: nowrap; }
+.longform > .thesis-application:first-child { margin-top: 0; }
+.hero:has(+ .layout > .longform > .thesis-application) { padding-bottom: 10px; }
+.hero:has(.thesis-application) { padding-bottom: 0; }
+.method-steps .card, .guide-topics .card { margin: 0; }
+.method-steps h3 { margin-top: 0; }
+.method-steps p { margin: 0; font-size: .93rem; }
+.guide-overview .hero { padding-top: 36px; }
+.guide-topics { padding-bottom: 42px; }
+.guide-topics .card { display: flex; flex-direction: column; }
+.guide-topics .eyebrow { margin: 0 0 6px; }
+.guide-topics h2 { font-size: 1.22rem; line-height: 1.28; }
+.guide-topics p:not(.eyebrow) { font-size: .95rem; margin: 0 0 16px; }
+.guide-topics .card > a {
+  margin-top: auto;
+  align-self: flex-start;
+  font-size: .94rem;
+  font-weight: 600;
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .method-steps.grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .thesis-application { padding: 14px 16px; font-size: .94rem; }
+  .guide-overview .hero { padding-top: 26px; }
+  .guide-topics .card, .method-steps .card { padding: 18px; }
+}

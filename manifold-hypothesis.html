@@ -12,6 +12,7 @@
 <script defer src="js/manifold.js"></script>
 <link rel="stylesheet" href="css/environment-encoding.css">
 <script defer src="js/environment-encoding.js"></script>
+<link rel="stylesheet" href="css/thesis-guide.css">
 </head>
 <body data-page="manifold-hypothesis">
 <header class="site-header"><div class="wrap"><a class="brand" href="index.html">Environmental regionalisation <span>supplementary material</span></a></div></header>
@@ -19,8 +20,12 @@
 <section class="hero"><div class="wrap">
 <p class="eyebrow">Machine-learning guide</p>
 <h1>Manifold hypothesis</h1>
-<p class="fig-note">This page accompanies the Autoencoders subsection of the Machine learning algorithms and related methods section of the thesis. It provides further explanation and visualisations of the manifold hypothesis and its relevance to representation learning.</p>
-<p class="lede manifold-intro">The manifold hypothesis proposes that high-dimensional observations often lie on or near lower-dimensional structures within the input space. Although each observation contains many measurements, fewer underlying factors may describe how the observations vary. Coordinates along these structures therefore offer a way to represent the observations using fewer variables <a href="#reference-1" aria-label="Reference 1">[1]</a>.</p>
+<p class="lede manifold-intro">The manifold hypothesis proposes that high-dimensional observations often lie on or near a lower-dimensional structure. A small set of coordinates along that structure can then describe much of the variation in the observations <a href="#reference-1" aria-label="Reference 1">[1]</a>.</p>
+<aside class="thesis-application" id="application" aria-labelledby="application-title">
+  <h2 id="application-title">Application in this thesis</h2>
+  <p>Each site had six daily climate variables over 6,935 days, giving 41,610 values. Seasonal cycles recur across years, so a model that learns the annual cycle can describe patterns across many days at once. The selected autoencoder compressed each record into <a href="#environmental-coordinates">five coordinates per site</a>. The study then tested what information those coordinates retained.</p>
+  <p class="thesis-ref">Sections 6.4.5 and 6.5.1 · Figure 6.13</p>
+</aside>
 </div></section>
 <section><div class="wrap">
 <h2>From three coordinates to two</h2>
@@ -31,7 +36,7 @@
 </div></section>
 <section id="environmental-coordinates"><div class="wrap">
 <h2>From environmental sequences to learned coordinates</h2>
-<p>In environmental applications, each observation might contain several years of daily temperature, humidity, wind and precipitation measurements from one location. These measurements vary together through seasonal cycles and relationships between environmental variables. The manifold hypothesis suggests that fewer underlying factors may describe much of this variation. A learned representation aims to express relevant variation through a smaller set of coordinates, although these coordinates need not correspond individually to identifiable physical factors.</p>
+<p>Select a location to see how the same encoder maps different daily climate series to five coordinates.</p>
 <figure class="encoding-demo" id="environment-encoding">
 <div class="encoding-toolbar"><label for="encoding-location">Illustrative location</label><select id="encoding-location"><option value="0">Location A</option><option value="1">Location B</option><option value="2">Location C</option></select><button id="encoding-toggle" type="button">Pause</button></div>
 <div class="encoding-flow">
@@ -43,7 +48,7 @@
 </div>
 <figcaption>Schematic example with synthetic sequences and illustrative coordinate values, not model outputs. The moving traces show part of a location’s record; the vector represents the complete record.</figcaption>
 </figure>
-<p>Each location is mapped from its environmental time series to a five-dimensional feature vector. The values provide coordinates in the learned representation space. Their relationship to environmental properties depends on the model and training objective and requires evaluation.</p>
+<p>The five coordinates reflect a modelling choice. The <a href="representation-learning.html#application">feature-importance analysis</a> examined how information about the climate variables was distributed across the coordinates.</p>
 </div></section>
 <section id="machine-learning"><div class="wrap">
 <h2>How machine learning exploits this structure</h2>

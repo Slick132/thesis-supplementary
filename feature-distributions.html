@@ -12,6 +12,7 @@
 <meta name="CCBot" content="nofollow">
 <link rel="stylesheet" href="css/styles.css">
 <script defer src="js/site-nav.js"></script>
+<link rel="stylesheet" href="css/thesis-guide.css">
 </head>
 <body data-page="feature-distributions">
 
@@ -33,28 +34,34 @@
   <div class="wrap">
     <p class="eyebrow">Complete feature-level comparison</p>
     <h1>Feature distributions by region</h1>
-    <p class="lede">
-      This page accompanies the Separation of climate features subsection of the results chapter. It shows the distributions of all 33 climate features under the learned regionalisation and the Köppen-Geiger classification.
-    </p>
+    <p class="lede">The violin plots compare the same sites grouped in two ways. The left side of each panel shows the Köppen-Geiger classes and the right side shows the regions learnt from daily climate records.</p>
   </div>
 </section>
 
 <div class="wrap layout">
   <aside class="toc" aria-label="Page contents">
     <strong>On this page</strong>
+    <a href="#application">Application in this thesis</a>
     <a href="#reading">Reading the plot</a>
     <a href="#counts">Sites per region</a>
     <a href="#distributions">All 33 features</a>
   </aside>
 
   <div class="longform">
+    <aside class="thesis-application" id="application" aria-labelledby="application-title">
+      <h2 id="application-title">Application in this thesis</h2>
+      <p>The eight learnt regions separated sites more strongly for 26 of the 33 features, including all humidity and wind features. The eight Köppen-Geiger classes separated three temperature and four precipitation features more strongly.</p>
+      <p>Figure 6.44 measures this separation using <i>η</i><sup>2</sup>, the share of total variation in each feature explained by differences between group means. The <a href="#distributions">violin plots</a> show how much the values within those groups overlap.</p>
+      <p class="thesis-ref">Research question IIIb · Section 6.7.3</p>
+    </aside>
+
     <section id="reading">
       <h2>Reading the plots</h2>
       <p>
-        The figure compares the 33 features across the two regionalisations. The Köppen-Geiger
-        classes appear on the left and the feature-learning regions on the right. The panels share
-        a vertical axis, allowing distributions at the same height to be compared directly.
-        Wider parts of a violin contain more sites, and the horizontal line marks the median.
+        Compare the two halves of each panel on the same vertical scale. A wider part of a violin
+        indicates a greater concentration of sites near that value. The horizontal line marks the median.
+        Look for groups with similar medians but different spreads, or groups with distinct medians
+        whose values still overlap.
       </p>
       <div class="note">
         <p>
@@ -66,7 +73,7 @@
 
     <section id="counts">
       <h2>Sites per region</h2>
-      <p>The same regional sample sizes apply to every feature shown below.</p>
+      <p>The site counts apply to all 33 features. Each column lists a separate classification. A class and a region on the same row need not contain the same sites.</p>
       <div class="table-scroll">
         <table>
           <thead>
